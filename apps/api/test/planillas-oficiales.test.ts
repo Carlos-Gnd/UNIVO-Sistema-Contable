@@ -211,6 +211,30 @@ describe("planillas oficiales de ISSS y AFP", () => {
     });
     expect(afp.status).toBe(201);
 
+    // Presentada la planilla del mes, la partida contabilizada que la respalda no se edita
+    const planilla = await c.query<{ id: string }>(
+      `update partidas set estado = 'contabilizada'
+        where id = (select id from partidas where empresa_id = $1 and origen = 'planilla' and fecha >= '2026-10-01' and fecha <= '2026-10-31' limit 1)
+        returning id`,
+      [esc.empresaId],
+    );
+    expect(planilla.rowCount).toBe(1);
+    const lineas = (
+      await c.query(
+        "select cuenta_id, debe::text, haber::text from partida_detalles where partida_id = $1 order by orden",
+        [planilla.rows[0]!.id],
+      )
+    ).rows.map((l) => ({ cuentaId: l.cuenta_id, debe: l.debe, haber: l.haber }));
+    const edicion = await pedir("PUT", `/partidas/${planilla.rows[0]!.id}/contabilizada`, CONTADOR, {
+      sucursalId: esc.sucursalId,
+      fecha: "2026-10-31",
+      tipo: "operacion",
+      concepto: "Cambio tras presentar",
+      lineas,
+    });
+    expect(edicion.status, JSON.stringify(edicion.cuerpo)).toBe(422);
+    expect(JSON.stringify(edicion.cuerpo)).toMatch(/ya presentada \(planilla ISSS o AFP\)/);
+
     const recalculo = await pedir("POST", "/planillas/calcular", CONTADOR, {
       periodo: "2026-10",
       sucursalId: esc.sucursalId,

@@ -91,7 +91,7 @@ async function datosTablero(
       ), 0)::text AS efectivo
     FROM partida_detalles d
     JOIN partidas p ON p.id = d.partida_id
-      LEFT JOIN partidas po ON po.id = p.partida_revertida_id
+    LEFT JOIN partidas po ON po.id = p.partida_revertida_id
     JOIN cuentas c ON c.id = d.cuenta_id
     WHERE p.empresa_id = ${empresaId}::uuid AND p.estado IN ('contabilizada', 'anulada')
       AND COALESCE(po.tipo, p.tipo) <> 'cierre' AND p.fecha BETWEEN ${desde}::date AND ${hasta}::date

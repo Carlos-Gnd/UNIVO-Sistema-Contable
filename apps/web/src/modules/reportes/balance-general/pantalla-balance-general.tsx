@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 import { NOMBRES_ESTADOS, type SeccionEstado } from "@contable/shared";
 import type { Parametros } from "@/app/rutas";
+import { PestanasEstados } from "../comun/pestanas-estados";
+import { TEXTOS_ESTADOS_FINANCIEROS } from "../comun/textos-estados-financieros";
 import { EncabezadoPagina, Pagina } from "@/components/pagina";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -60,7 +62,10 @@ export function PantallaBalanceGeneral({ parametros }: { parametros: Parametros 
 
   return (
     <Pagina className="max-w-[1200px]">
-      <EncabezadoPagina titulo={N.titulo} descripcion={T.descripcion}>
+      <EncabezadoPagina
+        titulo={TEXTOS_ESTADOS_FINANCIEROS.titulo}
+        descripcion={TEXTOS_ESTADOS_FINANCIEROS.descripcion}
+      >
         {d && empresa.data && (
           <>
             <ExportarEstado
@@ -77,6 +82,7 @@ export function PantallaBalanceGeneral({ parametros }: { parametros: Parametros 
           </>
         )}
       </EncabezadoPagina>
+      <PestanasEstados empresaId={empresaId} activa="balance" />
 
       {!puedeVer ? (
         <Alert>{R.sinPermiso}</Alert>

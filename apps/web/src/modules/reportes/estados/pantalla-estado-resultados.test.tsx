@@ -130,7 +130,7 @@ describe("estado de resultados (S2-T43, HU-37)", () => {
 
     await screen.findByText("4101 · Ventas netas");
     expect(screen.getByLabelText("Formato de presentación")).toHaveValue("clase");
-    expect(screen.getByRole("heading", { name: "Estado de resultados", level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Estado de resultados", level: 2 })).toBeInTheDocument();
 
     await usuario.selectOptions(screen.getByLabelText("Formato de presentación"), "niif_pymes");
     await waitFor(() =>
@@ -143,7 +143,7 @@ describe("estado de resultados (S2-T43, HU-37)", () => {
       screen.getByText("Ganancia del período y resultado integral total").closest("tr"),
     ).toHaveTextContent("245.00");
     expect(
-      screen.getByRole("heading", { name: "Estado del resultado integral", level: 1 }),
+      screen.getByRole("heading", { name: "Estado del resultado integral", level: 2 }),
     ).toBeInTheDocument();
   });
 

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { NOMBRES_ESTADOS } from "@contable/shared";
 import type { Parametros } from "@/app/rutas";
+import { PestanasEstados } from "../comun/pestanas-estados";
+import { TEXTOS_ESTADOS_FINANCIEROS } from "../comun/textos-estados-financieros";
 import { EncabezadoPagina, Pagina } from "@/components/pagina";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -46,8 +47,8 @@ export function PantallaEstadoResultados({ parametros }: { parametros: Parametro
   return (
     <Pagina className="max-w-[1000px]">
       <EncabezadoPagina
-        titulo={d?.titulo ?? NOMBRES_ESTADOS.clase.resultados.titulo}
-        descripcion={T.descripcion}
+        titulo={TEXTOS_ESTADOS_FINANCIEROS.titulo}
+        descripcion={TEXTOS_ESTADOS_FINANCIEROS.descripcion}
       >
         {d && empresa.data && (
           <>
@@ -65,6 +66,7 @@ export function PantallaEstadoResultados({ parametros }: { parametros: Parametro
           </>
         )}
       </EncabezadoPagina>
+      <PestanasEstados empresaId={empresaId} activa="resultados" />
 
       {!puedeVer ? (
         <Alert>{R.sinPermiso}</Alert>

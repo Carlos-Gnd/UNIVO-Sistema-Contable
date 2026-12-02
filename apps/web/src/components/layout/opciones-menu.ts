@@ -16,7 +16,6 @@ import {
   FileText,
   HandCoins,
   IdCard,
-  Landmark,
   Inbox,
   LayoutDashboard,
   ListTree,
@@ -197,13 +196,6 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
         sprint: 2,
         permiso: "estados.ver",
         ruta: enEmpresa("/estados"),
-      },
-      {
-        id: "balanceGeneral",
-        icono: Landmark,
-        sprint: 2,
-        permiso: "estados.ver",
-        ruta: enEmpresa("/estados/balance-general"),
       },
       {
         id: "estadosAdicionales",

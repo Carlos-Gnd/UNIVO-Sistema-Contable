@@ -373,20 +373,22 @@ describe("pestaña Sistema analítico (HU-69, S3-T92)", () => {
     expect(screen.getAllByText("US$ 5,888.00")).toHaveLength(2);
     expect(within(tabla).getByRole("row", { name: /Casa matriz/ })).toHaveTextContent("31/10/2026");
 
+    // Los campos de fecha muestran dd/mm/aaaa; la API recibe AAAA-MM-DD
+    const iso = (campo: HTMLInputElement) => campo.value.split("/").reverse().join("-");
     const desde = screen.getByLabelText("Desde") as HTMLInputElement;
     const hasta = screen.getByLabelText("Hasta") as HTMLInputElement;
     const inicial = peticiones.find((p) => p.ruta.endsWith("/inventario-analitico"));
     expect(Object.fromEntries(inicial?.consulta ?? [])).toEqual({
-      desde: desde.value,
-      hasta: hasta.value,
+      desde: iso(desde),
+      hasta: iso(hasta),
     });
 
     await usuario.selectOptions(screen.getByLabelText("Sucursal"), S2);
     await waitFor(() => {
       const ultima = peticiones.filter((p) => p.ruta.endsWith("/inventario-analitico")).at(-1);
       expect(Object.fromEntries(ultima?.consulta ?? [])).toEqual({
-        desde: desde.value,
-        hasta: hasta.value,
+        desde: iso(desde),
+        hasta: iso(hasta),
         sucursalId: S2,
       });
     });

@@ -12,6 +12,7 @@ import { simularApi } from "@/test/api-simulada";
 import { renderizar } from "@/test/render";
 import { PantallaCajaChica } from "./pantalla-caja-chica";
 import { imprimirDocumento } from "@/modules/reportes/imprimir-documento";
+import { escribirFecha } from "@/test/fecha";
 
 vi.mock("@/modules/reportes/imprimir-documento", () => ({ imprimirDocumento: vi.fn(() => true) }));
 
@@ -246,7 +247,7 @@ describe("pestañas bancarias (HU-78 a HU-80, S3-T119, T122 y T125)", () => {
     await usuario.clear(screen.getByLabelText("Saldo según estado de cuenta"));
     await usuario.type(screen.getByLabelText("Saldo según estado de cuenta"), "16655.59");
     await usuario.clear(screen.getByLabelText("Fecha de corte"));
-    await usuario.type(screen.getByLabelText("Fecha de corte"), "2026-10-31");
+    await escribirFecha(usuario, screen.getByLabelText("Fecha de corte"), "2026-10-31");
     await usuario.click(screen.getByRole("button", { name: "Consultar conciliación" }));
     await screen.findByText("Sin diferencia");
     expect(screen.getByText("US$ 16,655.59")).toBeInTheDocument();

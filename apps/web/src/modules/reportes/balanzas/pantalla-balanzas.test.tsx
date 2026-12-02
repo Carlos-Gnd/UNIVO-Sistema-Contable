@@ -12,6 +12,7 @@ vi.mock("./balanza-excel", () => ({
 }));
 import { imprimirBalanza } from "./balanza-pdf";
 import { crearBalanzaExcel, descargarBalanzaExcel } from "./balanza-excel";
+import { escribirFecha } from "@/test/fecha";
 
 const E = "e1";
 const S1 = "20000000-0000-4000-8000-000000000001";
@@ -210,7 +211,7 @@ describe("balanzas de comprobación (S2-T30, HU-30)", () => {
     const antes = peticiones.length;
     const desde = screen.getByLabelText("Desde");
     await usuario.clear(desde);
-    await usuario.type(desde, "2026-12-15");
+    await escribirFecha(usuario, desde, "2026-12-15");
     expect(
       await screen.findByText("La fecha inicial no puede ser posterior a la final."),
     ).toBeInTheDocument();

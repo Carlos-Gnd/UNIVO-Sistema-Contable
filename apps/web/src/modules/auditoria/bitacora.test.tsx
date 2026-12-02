@@ -13,6 +13,7 @@ import {
   formatearFechaHora,
   formatearValor,
 } from "./presentacion";
+import { escribirFecha } from "@/test/fecha";
 
 const t = i18n.getFixedT("es", "bitacora");
 
@@ -136,9 +137,9 @@ describe("PantallaBitacora", () => {
     const desde = screen.getByLabelText("Desde");
     const hasta = screen.getByLabelText("Hasta");
     await usuario.clear(desde);
-    await usuario.type(desde, "2026-11-01");
+    await escribirFecha(usuario, desde, "2026-11-01");
     await usuario.clear(hasta);
-    await usuario.type(hasta, "2026-11-10");
+    await escribirFecha(usuario, hasta, "2026-11-10");
     await waitFor(() =>
       expect(consultas().at(-1)).toMatchObject({ desde: "2026-11-01", hasta: "2026-11-10" }),
     );
@@ -150,9 +151,9 @@ describe("PantallaBitacora", () => {
     await screen.findAllByRole("row");
 
     await usuario.selectOptions(screen.getByRole("combobox", { name: "Fechas" }), "personalizado");
-    await usuario.type(screen.getByLabelText("Desde"), "2026-11-10");
+    await escribirFecha(usuario, screen.getByLabelText("Desde"), "2026-11-10");
     const enviadas = consultas().length;
-    await usuario.type(screen.getByLabelText("Hasta"), "2026-11-01");
+    await escribirFecha(usuario, screen.getByLabelText("Hasta"), "2026-11-01");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "La fecha inicial no puede ser posterior a la final.",

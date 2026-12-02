@@ -12,6 +12,7 @@ import { simularApi } from "@/test/api-simulada";
 import { renderizar } from "@/test/render";
 import type { CodigoPermiso } from "@/modules/organizacion/permisos";
 import { PantallaCompras } from "./pantalla-compras";
+import { escribirFecha } from "@/test/fecha";
 
 const E = "e1";
 const ADMIN: CodigoPermiso[] = ["operaciones.ver", "operaciones.registrar", "tesoreria.ver"];
@@ -195,7 +196,7 @@ describe("pantalla de compras (HU-59, S3-T62)", () => {
     await screen.findByText(/Todavía no hay compras/);
 
     await usuario.type(screen.getByRole("searchbox", { name: /Buscar por número/ }), "total");
-    await usuario.type(screen.getByLabelText("Desde"), "2026-10-01");
+    await escribirFecha(usuario, screen.getByLabelText("Desde"), "2026-10-01");
 
     await waitFor(() => {
       const ultima = peticiones.filter((p) => p.ruta === `/empresas/${E}/compras`).at(-1)!;

@@ -51,6 +51,7 @@ function caso(o: Opciones = {}) {
       : o.acceso;
   const unidad: UnidadAnulacion = {
     acceso: async () => acceso,
+    dependientes: async () => null,
     bloquear: async () => (o.partida === null ? null : { ...ORIGINAL, ...o.partida }),
     crearReversion: async (_e, datos) => {
       llamadas.push("crear");

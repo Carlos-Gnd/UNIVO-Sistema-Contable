@@ -6,6 +6,7 @@ import {
   lineasDeReversion,
   MAXIMO_MOTIVO_ANULACION,
   MotivoAnulacionRequeridoError,
+  PartidaNoAnulableError,
   PERMISO_ANULAR_PARTIDAS,
   type ResultadoAnulacion,
 } from "../domain/anulacion.js";
@@ -53,6 +54,8 @@ export class AnularPartida {
       // Una partida de una sucursal que no ve se trata como inexistente, igual que la de otra empresa
       if (!original || !puedeUsarSucursal(acceso, original.sucursalId)) throw new PartidaNoEncontradaError();
       exigirAnulable(original);
+      const dependiente = await unidad.dependientes(empresaId, original.id);
+      if (dependiente) throw new PartidaNoAnulableError(dependiente);
 
       const fecha = datos.fecha ?? hoyEnElSalvador();
       if (fecha < original.fecha) throw new FechaReversionInvalidaError(original.fecha);

@@ -55,6 +55,52 @@ export class UnidadAnulacionPrisma implements UnidadAnulacion {
       : null;
   }
 
+  async dependientes(empresaId: string, partidaId: string): Promise<string | null> {
+    const hay = async (consulta: Promise<{ n: number }[]>) => ((await consulta)[0]?.n ?? 0) > 0;
+    const [origen] = await this.tx.$queryRaw<{ origen: string }[]>`
+      SELECT origen FROM partidas WHERE id = ${partidaId}::uuid AND empresa_id = ${empresaId}::uuid`;
+    if (origen?.origen === "cierre_anual") {
+      return "La partida es del cierre anual: se deshace con la reapertura del ejercicio.";
+    }
+    const [documento] = await this.tx.$queryRaw<{ id: string }[]>`
+      SELECT id::text FROM documentos_comerciales WHERE partida_id = ${partidaId}::uuid`;
+    if (documento) {
+      if (
+        await hay(this.tx.$queryRaw`
+          SELECT count(*)::int AS n FROM documentos_electronicos
+          WHERE documento_id = ${documento.id}::uuid AND estado <> 'invalidado'`)
+      ) {
+        return "El documento tiene un DTE procesado: invalídalo primero en Documentos DTE.";
+      }
+      if (
+        await hay(this.tx.$queryRaw`
+          SELECT count(*)::int AS n FROM abonos_documentos ad
+          JOIN abonos a ON a.id = ad.abono_id JOIN partidas p ON p.id = a.partida_id
+          WHERE ad.documento_id = ${documento.id}::uuid AND p.estado <> 'anulada'`)
+      ) {
+        return "El documento tiene abonos vigentes: anula primero sus abonos.";
+      }
+      if (
+        await hay(this.tx.$queryRaw`
+          SELECT count(*)::int AS n FROM notas_comerciales n JOIN partidas p ON p.id = n.partida_id
+          WHERE n.documento_id = ${documento.id}::uuid AND p.estado <> 'anulada'`)
+      ) {
+        return "El documento tiene notas de crédito o débito vigentes: anúlalas primero.";
+      }
+    }
+    const [nota] = await this.tx.$queryRaw<{ id: string }[]>`
+      SELECT id::text FROM notas_comerciales WHERE partida_id = ${partidaId}::uuid`;
+    if (
+      nota &&
+      (await hay(this.tx.$queryRaw`
+        SELECT count(*)::int AS n FROM documentos_electronicos
+        WHERE nota_id = ${nota.id}::uuid AND estado <> 'invalidado'`))
+    ) {
+      return "La nota tiene un DTE procesado: invalídalo primero en Documentos DTE.";
+    }
+    return null;
+  }
+
   async bloquear(empresaId: string, partidaId: string): Promise<PartidaAnulable | null> {
     const [p] = await this.tx.$queryRaw<FilaPartida[]>`
       SELECT id::text, sucursal_id::text, to_char(fecha, 'YYYY-MM-DD') AS fecha, estado::text, tipo::text,

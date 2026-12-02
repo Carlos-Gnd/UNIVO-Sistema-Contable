@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { comoUsuario, type Tx } from "@contable/db";
 import {
   Dinero,
+  type ConsultaPartidas,
   type CrearPartida,
   type CuentaInfo,
   type EstadoPartida,
@@ -217,20 +218,36 @@ class UnidadPrisma implements UnidadPartidas {
     };
   }
 
-  async listarBorradores(
+  listarBorradores(
     empresaId: string,
     todasSucursales: boolean,
     sucursales: readonly string[],
   ): Promise<PartidaVista[]> {
+    return this.listar(empresaId, todasSucursales, sucursales, { estado: "borrador" });
+  }
+
+  async listar(
+    empresaId: string,
+    todasSucursales: boolean,
+    sucursales: readonly string[],
+    filtro: ConsultaPartidas,
+  ): Promise<PartidaVista[]> {
+    const busqueda = filtro.busqueda ? `%${filtro.busqueda.replace(/[%_\\]/g, "\\$&")}%` : null;
     const partidas = await this.tx.$queryRaw<FilaPartida[]>`
       SELECT p.id::text, p.sucursal_id::text, to_char(p.fecha, 'YYYY-MM-DD') AS fecha,
              p.tipo::text, p.estado::text, p.numero, p.concepto, p.documento_tipo, p.documento_numero,
              p.origen, p.creado_en, p.actualizado_en
       FROM partidas p
       WHERE p.empresa_id = ${empresaId}::uuid
-        AND p.estado = 'borrador'
+        AND (${filtro.estado ?? null}::text IS NULL OR p.estado::text = ${filtro.estado ?? null}::text)
+        AND (${filtro.tipo ?? null}::text IS NULL OR p.tipo::text = ${filtro.tipo ?? null}::text)
+        AND (${filtro.desde ?? null}::date IS NULL OR p.fecha >= ${filtro.desde ?? null}::date)
+        AND (${filtro.hasta ?? null}::date IS NULL OR p.fecha <= ${filtro.hasta ?? null}::date)
+        AND (${busqueda}::text IS NULL OR p.concepto ILIKE ${busqueda}::text
+             OR p.documento_numero ILIKE ${busqueda}::text OR p.numero::text ILIKE ${busqueda}::text)
         AND (${todasSucursales} OR p.sucursal_id = ANY(${[...sucursales]}::uuid[]))
-      ORDER BY p.fecha DESC, p.actualizado_en DESC, p.id`;
+      ORDER BY p.fecha DESC, p.numero DESC NULLS FIRST, p.actualizado_en DESC, p.id
+      LIMIT 500`;
     if (partidas.length === 0) return [];
 
     const ids = partidas.map((partida) => partida.id);

@@ -437,3 +437,48 @@ describe("GET /empresas/:empresa/partidas/:id/versiones (S2-T07)", () => {
     expect((await consultarVersiones("no-es-uuid", CONTADOR)).status).toBe(400);
   });
 });
+
+describe("GET /empresas/:empresa/partidas (lista con filtros)", () => {
+  const listar = async (consulta: string, usuario: string | null = CONTADOR) => {
+    const r = await pedir("GET", consulta ? `?${consulta}` : "", usuario);
+    return { ...r, cuerpo: r.cuerpo as unknown as PartidaVista[] };
+  };
+
+  it("lista borradores y contabilizadas, filtra por estado, tipo, fechas y texto, y respeta las sucursales", async () => {
+    const a = await crear(CONTADOR, venta("111", "111", { concepto: "Listado alfa", fecha: "2026-09-05" }));
+    const b = await crear(
+      CONTADOR,
+      venta("222", "222", { concepto: "Listado beta", fecha: "2026-09-20", tipo: "ajuste" }),
+    );
+    const otra = await crear(
+      CONTADOR,
+      venta("333", "333", { concepto: "Listado gamma", fecha: "2026-09-25", sucursalId: usulutanId }),
+    );
+    await fetch(`${url}/empresas/${esc.empresaId}/partidas/${b.cuerpo.id}/contabilizar`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${CONTADOR}` },
+    });
+
+    const todas = await listar("busqueda=Listado");
+    expect(todas.status).toBe(200);
+    expect(todas.cuerpo.map((p) => p.id).sort()).toEqual([a.cuerpo.id, b.cuerpo.id, otra.cuerpo.id].sort());
+
+    expect((await listar("busqueda=Listado&estado=contabilizada")).cuerpo.map((p) => p.id)).toEqual([
+      b.cuerpo.id,
+    ]);
+    expect((await listar("busqueda=Listado&estado=borrador&tipo=operacion")).cuerpo).toHaveLength(2);
+    expect(
+      (await listar("busqueda=Listado&desde=2026-09-10&hasta=2026-09-22")).cuerpo.map((p) => p.id),
+    ).toEqual([b.cuerpo.id]);
+    expect((await listar("busqueda=Listado&tipo=cierre")).cuerpo).toEqual([]);
+
+    // El auxiliar solo ve su sucursal
+    const auxiliar = await listar("busqueda=Listado", AUXILIAR);
+    expect(auxiliar.cuerpo.map((p) => p.id)).not.toContain(otra.cuerpo.id);
+  });
+
+  it("valida los filtros (400) y exige autenticación (401)", async () => {
+    expect((await listar("estado=otro")).status).toBe(400);
+    expect((await listar("", null)).status).toBe(401);
+  });
+});

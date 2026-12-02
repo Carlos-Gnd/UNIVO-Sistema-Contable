@@ -1,6 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import {
   validarPartida,
+  type ConsultaPartidas,
   type CrearPartida,
   type PartidaVersionVista,
   type PartidaVista,
@@ -85,6 +86,19 @@ export class PartidasBorrador {
         "Su rol no permite consultar partidas en esta empresa.",
       );
       return unidad.listarBorradores(empresaId, acceso.todasSucursales, acceso.sucursales);
+    });
+  }
+
+  listar(usuarioId: string, empresaId: string, filtro: ConsultaPartidas): Promise<PartidaVista[]> {
+    return this.repositorio.enTransaccion(usuarioId, async (unidad) => {
+      const acceso = await exigirAcceso(
+        unidad,
+        usuarioId,
+        empresaId,
+        PERMISO_VER_PARTIDAS,
+        "Su rol no permite consultar partidas en esta empresa.",
+      );
+      return unidad.listar(empresaId, acceso.todasSucursales, acceso.sucursales, filtro);
     });
   }
 

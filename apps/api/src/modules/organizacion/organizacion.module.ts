@@ -14,6 +14,8 @@ import { LogoController } from "./logo.controller.js";
 import { LogoService } from "./logo.service.js";
 import { InvitacionController } from "./invitacion.controller.js";
 import { InvitacionService } from "./invitacion.service.js";
+import { DemoSesionController } from "./demo-sesion.controller.js";
+import { DemoSesionService } from "./demo-sesion.service.js";
 import { AsignarRolUsuario } from "./application/casos-asignacion-usuario.js";
 import { ListarUsuariosEmpresa } from "./application/listar-usuarios.js";
 import { ConsultarMisPermisos } from "./application/consultar-mis-permisos.js";
@@ -37,6 +39,7 @@ import { PreferenciaModoDidactico } from "./application/preferencia-modo-didacti
     SucursalesController,
     LogoController,
     InvitacionController,
+    DemoSesionController,
     AsignacionUsuarioController,
     PreferenciaIdiomaController,
     PreferenciaModoDidacticoController,
@@ -53,6 +56,7 @@ import { PreferenciaModoDidactico } from "./application/preferencia-modo-didacti
     EditarSucursalCaso,
     { provide: REPOSITORIO_EMPRESAS, useClass: RepositorioEmpresasPrisma },
     LogoService,
+    DemoSesionService,
     InvitacionService,
     AsignarRolUsuario,
     ListarUsuariosEmpresa,

@@ -40,6 +40,12 @@ function simularAuth(inicial: Session | null = null) {
       emitir("SIGNED_IN", sesionDe(email, "María Rivas"));
       return { error: null };
     }),
+    verifyOtp: vi.fn(async ({ token_hash }: { token_hash: string }) => {
+      if (token_hash !== "hash-demo")
+        return { error: new AuthApiError("Token has expired", 400, "otp_expired") };
+      emitir("SIGNED_IN", sesionDe("demo.contador@equus.test", "Demo Contador"));
+      return { error: null };
+    }),
     signOut: vi.fn(async () => {
       emitir("SIGNED_OUT", null);
       return { error: null };
@@ -260,5 +266,82 @@ describe("utilidades de sesión", () => {
   it("la ruta inicial ignora pantallas que ya no existen", () => {
     recordarRuta("u1", "/pantalla/que/ya/no/existe");
     expect(rutaInicial("u1")).toBe("/empresas/nueva");
+  });
+});
+
+describe("acceso a la demostración", () => {
+  it("elige un rol, canjea el token de un solo uso y entra a la empresa de demostración", async () => {
+    simularApi({
+      "POST /demo/sesion": ({ cuerpo }) => {
+        expect(cuerpo).toEqual({ rol: "contador" });
+        return { cuerpo: { tokenHash: "hash-demo", empresaId: "e1" } };
+      },
+      "GET /empresas/e1/mis-permisos": { cuerpo: PERMISOS },
+      "GET /empresas/e1/sucursales": { cuerpo: [] },
+    });
+    const usuario = userEvent.setup();
+    const auth = simularAuth(null);
+    render(<App auth={auth} />);
+
+    await usuario.click(await screen.findByRole("button", { name: "Iniciar usuarios demo" }));
+    expect(screen.getByRole("heading", { name: "Elige un usuario demo" })).toBeInTheDocument();
+    for (const rol of ["Administrador", "Contador", "Auxiliar contable", "Solo consulta"]) {
+      expect(screen.getByRole("button", { name: new RegExp(rol) })).toBeInTheDocument();
+    }
+    await usuario.click(screen.getByRole("button", { name: /Contador/ }));
+
+    await waitFor(() =>
+      expect(auth.verifyOtp).toHaveBeenCalledWith({ token_hash: "hash-demo", type: "magiclink" }),
+    );
+    await waitFor(() => expect(window.location.pathname).toBe("/empresas/e1"));
+  });
+
+  it("si la demostración no está disponible muestra el error y permite volver al inicio de sesión", async () => {
+    simularApi({
+      "POST /demo/sesion": {
+        estado: 404,
+        cuerpo: { message: "El acceso de demostración no está habilitado." },
+      },
+    });
+    const usuario = userEvent.setup();
+    render(<App auth={simularAuth(null)} />);
+
+    await usuario.click(await screen.findByRole("button", { name: "Iniciar usuarios demo" }));
+    await usuario.click(screen.getByRole("button", { name: /Administrador/ }));
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    await usuario.click(screen.getByRole("button", { name: "Volver al inicio de sesión" }));
+    expect(await screen.findByRole("button", { name: "Entrar" })).toBeInTheDocument();
+  });
+
+  it("el usuario demo ve «Terminar demostración»: cierra la sesión y abre el cierre con el plan de uso", async () => {
+    irA("/empresas/e1/sucursales");
+    simularApi({
+      "GET /empresas/e1/mis-permisos": { cuerpo: PERMISOS },
+      "GET /empresas/e1/sucursales": { cuerpo: [] },
+    });
+    const usuario = userEvent.setup();
+    const auth = simularAuth(sesionDe("demo.contador@equus.test", "Demo Contador"));
+    render(<App auth={auth} />);
+
+    await usuario.click(await screen.findByRole("button", { name: "Cuenta de usuario" }));
+    await usuario.click(screen.getByRole("button", { name: "Terminar demostración" }));
+
+    expect(auth.signOut).toHaveBeenCalled();
+    expect(await screen.findByRole("heading", { name: "Plan para usar el sistema" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/demostracion/fin");
+  });
+
+  it("un usuario normal no ve «Terminar demostración»", async () => {
+    irA("/empresas/e1/sucursales");
+    simularApi({
+      "GET /empresas/e1/mis-permisos": { cuerpo: PERMISOS },
+      "GET /empresas/e1/sucursales": { cuerpo: [] },
+    });
+    const usuario = userEvent.setup();
+    render(<App auth={simularAuth(sesionDe("maria@gmail.com", "María Rivas"))} />);
+
+    await usuario.click(await screen.findByRole("button", { name: "Cuenta de usuario" }));
+    expect(screen.queryByRole("button", { name: "Terminar demostración" })).not.toBeInTheDocument();
   });
 });

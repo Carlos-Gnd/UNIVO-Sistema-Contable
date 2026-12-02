@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { ROLES_DEMO } from "@contable/shared";
 import type { AuthBranding } from "./auth-layout";
 import type { LoginScreenLabels } from "./login-screen";
 import type { PasswordRecoveryLabels } from "./password-recovery-screen";
@@ -42,6 +43,19 @@ export function useEtiquetasLogin(): LoginScreenLabels {
     submit: t("login.enviar"),
     submitting: t("login.enviando"),
     submitError: t("login.error"),
+    demo: {
+      open: t("demo.abrir"),
+      title: t("demo.titulo"),
+      description: t("demo.descripcion"),
+      back: t("demo.volver"),
+      entering: t("demo.entrando"),
+      error: t("demo.error"),
+      roles: ROLES_DEMO.map((rol) => ({
+        rol,
+        name: t(`demo.roles.${rol}.nombre`),
+        description: t(`demo.roles.${rol}.descripcion`),
+      })),
+    },
   };
 }
 

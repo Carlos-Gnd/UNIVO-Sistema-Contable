@@ -1,4 +1,6 @@
-import { LogOut } from "lucide-react";
+import { Flag, LogOut } from "lucide-react";
+import { esCorreoDemo } from "@contable/shared";
+import { navegar } from "@/app/navegacion";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -58,6 +60,18 @@ export function MenuCuenta() {
           <SelectorIdioma />
         </div>
         <div className="border-t border-border p-2">
+          {esCorreoDemo(usuario.correo) && (
+            <button
+              type="button"
+              onClick={() =>
+                void sesion.cerrarSesion().then(() => navegar("/demostracion/fin", { reemplazar: true }))
+              }
+              className="flex h-10 w-full items-center gap-2.5 rounded-lg px-3 text-sm font-semibold text-foreground hover:bg-secondary"
+            >
+              <Flag className="size-4" aria-hidden />
+              {t("cuenta.terminarDemo")}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => void sesion.cerrarSesion()}

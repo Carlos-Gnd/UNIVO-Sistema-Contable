@@ -4,6 +4,8 @@ import { AuthLayout } from "@/components/auth/auth-layout";
 import { mensajeDeAcceso } from "@/components/auth/error-acceso";
 import { validateEmail } from "@/components/auth/email-validation";
 import { BOTON_ACCESO, CAMPO_ACCESO } from "./estilos";
+import { PanelDemo, type DemoLabels } from "./panel-demo";
+import type { RolDemo } from "@contable/shared";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -30,6 +32,8 @@ export type LoginScreenLabels = {
   submit: string;
   submitting: string;
   submitError: string;
+  /** Si se define, el login ofrece entrar a la demostración con un rol */
+  demo?: DemoLabels;
 };
 
 type LoginScreenProps = {
@@ -38,6 +42,7 @@ type LoginScreenProps = {
   isSubmitting?: boolean;
   errorMessage?: string;
   onSubmit?: (credentials: { email: string; password: string }) => void | Promise<void>;
+  onDemo?: (rol: RolDemo) => void | Promise<void>;
 };
 
 function LoginScreen({
@@ -46,7 +51,9 @@ function LoginScreen({
   isSubmitting = false,
   errorMessage,
   onSubmit,
+  onDemo,
 }: LoginScreenProps) {
+  const [demoAbierto, setDemoAbierto] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [emailTouched, setEmailTouched] = useState(false);
@@ -92,90 +99,105 @@ function LoginScreen({
 
   return (
     <AuthLayout branding={labels}>
-      <div className="space-y-10">
-        <div className="space-y-2">
-          <h1 className="text-[40px]! leading-tight! font-normal! tracking-tight text-foreground">
-            {labels.title}
-          </h1>
-          <p className="text-base leading-7 text-muted-foreground sm:text-lg">{labels.description}</p>
-        </div>
-
-        <form className="space-y-5" noValidate onSubmit={handleSubmit}>
-          <Field className="gap-1.5" data-invalid={Boolean(emailError)}>
-            <FieldLabel className="text-[15px] font-semibold" htmlFor="login-email">
-              {labels.email}
-            </FieldLabel>
-            <Input
-              aria-describedby={emailError ? "login-email-error" : undefined}
-              aria-invalid={Boolean(emailError)}
-              autoComplete="email"
-              autoFocus
-              className={CAMPO_ACCESO}
-              id="login-email"
-              name="email"
-              onBlur={() => setEmailTouched(true)}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder={labels.emailPlaceholder}
-              type="email"
-              value={email}
-            />
-            {emailError && <FieldError id="login-email-error">{emailError}</FieldError>}
-          </Field>
-
-          <Field className="gap-1.5" data-invalid={Boolean(passwordError)}>
-            <FieldLabel className="text-[15px] font-semibold" htmlFor="login-password">
-              {labels.password}
-            </FieldLabel>
-            <div className="relative">
-              <Input
-                aria-describedby={passwordError ? "login-password-error" : undefined}
-                aria-invalid={Boolean(passwordError)}
-                autoComplete="current-password"
-                className={`${CAMPO_ACCESO} pr-14`}
-                id="login-password"
-                name="password"
-                onBlur={() => setPasswordTouched(true)}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder={labels.passwordPlaceholder}
-                type={showPassword ? "text" : "password"}
-                value={password}
-              />
-              <Button
-                aria-label={showPassword ? labels.hidePassword : labels.showPassword}
-                aria-pressed={showPassword}
-                className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground"
-                onClick={() => setShowPassword((current) => !current)}
-                size="icon"
-                type="button"
-                variant="ghost"
-              >
-                {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
-              </Button>
-            </div>
-            {passwordError && <FieldError id="login-password-error">{passwordError}</FieldError>}
-          </Field>
-
-          <div className="flex justify-end">
-            <a
-              className="text-base text-muted-foreground underline decoration-input underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              href={recoveryHref}
-            >
-              {labels.forgotPassword}
-            </a>
+      {demoAbierto && labels.demo && onDemo ? (
+        <PanelDemo labels={labels.demo} onBack={() => setDemoAbierto(false)} onSelect={onDemo} />
+      ) : (
+        <div className="space-y-10">
+          <div className="space-y-2">
+            <h1 className="text-[40px]! leading-tight! font-normal! tracking-tight text-foreground">
+              {labels.title}
+            </h1>
+            <p className="text-base leading-7 text-muted-foreground sm:text-lg">{labels.description}</p>
           </div>
 
-          {(submitError ?? errorMessage) && (
-            <p aria-live="polite" className="text-sm text-destructive" role="alert">
-              {submitError ?? errorMessage}
-            </p>
-          )}
+          <form className="space-y-5" noValidate onSubmit={handleSubmit}>
+            <Field className="gap-1.5" data-invalid={Boolean(emailError)}>
+              <FieldLabel className="text-[15px] font-semibold" htmlFor="login-email">
+                {labels.email}
+              </FieldLabel>
+              <Input
+                aria-describedby={emailError ? "login-email-error" : undefined}
+                aria-invalid={Boolean(emailError)}
+                autoComplete="email"
+                autoFocus
+                className={CAMPO_ACCESO}
+                id="login-email"
+                name="email"
+                onBlur={() => setEmailTouched(true)}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder={labels.emailPlaceholder}
+                type="email"
+                value={email}
+              />
+              {emailError && <FieldError id="login-email-error">{emailError}</FieldError>}
+            </Field>
 
-          <Button className={BOTON_ACCESO} disabled={submitting} type="submit">
-            {submitting && <LoaderCircle aria-hidden="true" className="animate-spin" />}
-            {submitting ? labels.submitting : labels.submit}
-          </Button>
-        </form>
-      </div>
+            <Field className="gap-1.5" data-invalid={Boolean(passwordError)}>
+              <FieldLabel className="text-[15px] font-semibold" htmlFor="login-password">
+                {labels.password}
+              </FieldLabel>
+              <div className="relative">
+                <Input
+                  aria-describedby={passwordError ? "login-password-error" : undefined}
+                  aria-invalid={Boolean(passwordError)}
+                  autoComplete="current-password"
+                  className={`${CAMPO_ACCESO} pr-14`}
+                  id="login-password"
+                  name="password"
+                  onBlur={() => setPasswordTouched(true)}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder={labels.passwordPlaceholder}
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                />
+                <Button
+                  aria-label={showPassword ? labels.hidePassword : labels.showPassword}
+                  aria-pressed={showPassword}
+                  className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground"
+                  onClick={() => setShowPassword((current) => !current)}
+                  size="icon"
+                  type="button"
+                  variant="ghost"
+                >
+                  {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                </Button>
+              </div>
+              {passwordError && <FieldError id="login-password-error">{passwordError}</FieldError>}
+            </Field>
+
+            <div className="flex justify-end">
+              <a
+                className="text-base text-muted-foreground underline decoration-input underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                href={recoveryHref}
+              >
+                {labels.forgotPassword}
+              </a>
+            </div>
+
+            {(submitError ?? errorMessage) && (
+              <p aria-live="polite" className="text-sm text-destructive" role="alert">
+                {submitError ?? errorMessage}
+              </p>
+            )}
+
+            <Button className={BOTON_ACCESO} disabled={submitting} type="submit">
+              {submitting && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+              {submitting ? labels.submitting : labels.submit}
+            </Button>
+          </form>
+
+          {labels.demo && onDemo && (
+            <Button
+              className={BOTON_ACCESO}
+              onClick={() => setDemoAbierto(true)}
+              type="button"
+              variant="outline"
+            >
+              {labels.demo.open}
+            </Button>
+          )}
+        </div>
+      )}
     </AuthLayout>
   );
 }

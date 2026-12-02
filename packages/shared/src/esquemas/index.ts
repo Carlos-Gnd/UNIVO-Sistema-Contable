@@ -27,3 +27,4 @@ export * from "./notas-comerciales";
 export * from "./abonos";
 export * from "./antiguedad";
 export * from "./facturacion";
+export * from "./demo";

@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import { navegar } from "@/app/navegacion";
-import { ErrorApi, configurarToken } from "@/lib/api";
+import type { SesionDemo } from "@contable/shared";
+import { ErrorApi, api, configurarToken } from "@/lib/api";
 import { authSupabase, type AuthCliente } from "./cliente-supabase";
 import { SesionContext, type ValorSesion } from "./contexto";
 import { errorDeAcceso, lanzarSiHayError } from "./errores";
@@ -77,6 +78,13 @@ export function SesionProvider({
       async iniciarSesion(correo, contrasena) {
         const { error } = await requerirAuth().signInWithPassword({ email: correo, password: contrasena });
         lanzarSiHayError(error);
+      },
+      async iniciarDemo(rol) {
+        const aut = requerirAuth();
+        const demo = await api<SesionDemo>("/demo/sesion", { metodo: "POST", cuerpo: { rol } });
+        const { error } = await aut.verifyOtp({ token_hash: demo.tokenHash, type: "magiclink" });
+        lanzarSiHayError(error);
+        navegar(`/empresas/${demo.empresaId}`, { reemplazar: true });
       },
       async cerrarSesion() {
         if (auth) await auth.signOut();

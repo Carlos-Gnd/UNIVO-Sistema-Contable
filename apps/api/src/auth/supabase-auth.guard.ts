@@ -8,7 +8,11 @@ import {
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { PUBLIC_ROUTE_KEY } from "./public.decorator.js";
-import { SupabaseAuthService, type AuthenticatedUser } from "./supabase-auth.service.js";
+import {
+  SupabaseAuthService,
+  cabeceraJwtPlausible,
+  type AuthenticatedUser,
+} from "./supabase-auth.service.js";
 
 const VENTANA_MS = 60_000;
 const MAXIMO_RECHAZOS = 30;
@@ -50,7 +54,9 @@ export class SupabaseAuthGuard implements CanActivate {
     }
 
     const ip = request.ip ?? "desconocida";
-    if (this.excedeRechazos(ip)) {
+    // Pasado el tope solo se cierra el paso a los tokens que no tienen la forma de los del proyecto: quien comparte la
+    // IP (una red de oficina o de clase) con un atacante sigue entrando con su token real
+    if (this.excedeRechazos(ip) && !cabeceraJwtPlausible(accessToken)) {
       throw new HttpException("Demasiados intentos con un token no válido.", HttpStatus.TOO_MANY_REQUESTS);
     }
     const user = await this.supabaseAuth.verificarToken(accessToken);
@@ -69,11 +75,20 @@ export class SupabaseAuthGuard implements CanActivate {
     return r !== undefined && Date.now() - r.desde < VENTANA_MS && r.cuenta >= MAXIMO_RECHAZOS;
   }
 
+  /** Quita las entradas vencidas y, si aun así no hay lugar, las más antiguas (el Map conserva el orden de alta). */
+  private expirarRechazos(ahora: number): void {
+    for (const [ip, r] of this.rechazos) if (ahora - r.desde >= VENTANA_MS) this.rechazos.delete(ip);
+    for (const ip of this.rechazos.keys()) {
+      if (this.rechazos.size < 9_000) break;
+      this.rechazos.delete(ip);
+    }
+  }
+
   private registrarRechazo(ip: string): void {
     const ahora = Date.now();
     const r = this.rechazos.get(ip);
     if (!r || ahora - r.desde >= VENTANA_MS) {
-      if (this.rechazos.size > 10_000) this.rechazos.clear();
+      if (this.rechazos.size >= 10_000) this.expirarRechazos(ahora);
       this.rechazos.set(ip, { desde: ahora, cuenta: 1 });
     } else {
       r.cuenta += 1;

@@ -158,16 +158,23 @@ describe("SupabaseAuthGuard", () => {
     await expect(guard.canActivate(context)).rejects.toBeInstanceOf(ServiceUnavailableException);
   });
 
-  it("tras muchos tokens rechazados desde una IP responde 429 sin consultar a Supabase", async () => {
+  it("tras muchos tokens rechazados desde una IP responde 429 a los tokens de forma ajena, no a los plausibles", async () => {
     const verificarToken = vi.fn().mockResolvedValue(null);
     const guard = crearGuard(verificarToken);
-    const intento = () => {
-      const { context, request } = crearContexto("Bearer falso", ControladorDePrueba.prototype.rutaProtegida);
+    const plausible = `${Buffer.from(JSON.stringify({ alg: "ES256", kid: "k" })).toString("base64url")}.e30.firma`;
+    const intento = (token: string) => {
+      const { context, request } = crearContexto(
+        `Bearer ${token}`,
+        ControladorDePrueba.prototype.rutaProtegida,
+      );
       (request as { ip?: string }).ip = "10.0.0.9";
       return guard.canActivate(context);
     };
-    for (let i = 0; i < 30; i++) await expect(intento()).rejects.toBeInstanceOf(UnauthorizedException);
-    await expect(intento()).rejects.toMatchObject({ status: 429 });
+    for (let i = 0; i < 30; i++) await expect(intento("falso")).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(intento("falso")).rejects.toMatchObject({ status: 429 });
     expect(verificarToken).toHaveBeenCalledTimes(30);
+    // Un token con la forma de los del proyecto se sigue verificando aunque la IP esté sobre el tope
+    verificarToken.mockResolvedValueOnce({ id: "u1" });
+    await expect(intento(plausible)).resolves.toBe(true);
   });
 });

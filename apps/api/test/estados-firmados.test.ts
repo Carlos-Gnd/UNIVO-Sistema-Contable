@@ -148,9 +148,16 @@ describe("firma de estados financieros (HU-87)", () => {
       CONTADOR,
     ]);
     expect(n.rows[0].n).toBe(1);
-    const lista = (await pedir("GET", `/empresas/${emp.empresaId}/estados-firmados`, AUXILIAR))
+    const lista = (await pedir("GET", `/empresas/${emp.empresaId}/estados-firmados`, CONTADOR))
       .cuerpo as unknown as EstadoFirmadoVista[];
     expect(lista.map((f) => f.titulo)).toEqual(["Estado de resultados", "Balance general"]);
+    // Quien trabaja limitado a una sucursal no ve los estados firmados de la empresa ni los descarga
+    const acotado = await pedir("GET", `/empresas/${emp.empresaId}/estados-firmados`, AUXILIAR);
+    expect(acotado.cuerpo).toEqual([]);
+    const descarga = await fetch(`${url}/empresas/${emp.empresaId}/estados-firmados/${lista[0]!.id}/pdf`, {
+      headers: { authorization: `Bearer ${AUXILIAR}` },
+    });
+    expect(descarga.status).toBe(404);
   });
 
   it("una firma no se modifica ni se borra", async () => {

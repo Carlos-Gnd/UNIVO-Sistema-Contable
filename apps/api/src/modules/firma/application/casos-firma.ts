@@ -126,11 +126,16 @@ export class CasosFirma {
   }
 
   listar(usuarioId: string, empresaId: string): Promise<EstadoFirmadoVista[]> {
-    return this.repositorio.enTransaccion(usuarioId, async (u) => (await u.lista(empresaId)).map(aVista));
+    return this.repositorio.enTransaccion(usuarioId, async (u) => {
+      // Un estado firmado es de toda la empresa: quien trabaja limitado a una sucursal no los ve
+      if (!(await u.veTodasLasSucursales(usuarioId, empresaId))) return [];
+      return (await u.lista(empresaId)).map(aVista);
+    });
   }
 
   descargar(usuarioId: string, empresaId: string, id: string): Promise<{ pdf: Uint8Array; nombre: string }> {
     return this.repositorio.enTransaccion(usuarioId, async (u) => {
+      if (!(await u.veTodasLasSucursales(usuarioId, empresaId))) throw new EstadoFirmadoNoEncontradoError();
       const firma = await u.porId(empresaId, id);
       const pdf = firma ? await u.pdf(firma.id) : null;
       if (!firma || !pdf) throw new EstadoFirmadoNoEncontradoError();

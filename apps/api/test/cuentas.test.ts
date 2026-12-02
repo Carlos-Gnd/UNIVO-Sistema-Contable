@@ -192,5 +192,17 @@ describe("API de cuentas (S1-T62)", () => {
 
     expect(response.status).toBe(422);
     expect(response.body["message"]).toContain("porque tiene movimientos");
+
+    // El tipo y la naturaleza también son fijos con movimientos; el nombre sigue siendo editable.
+    const id = String(cuenta.body["id"]);
+    for (const cambio of [{ tipo: "costos_gastos" }, { naturaleza: "acreedora" }]) {
+      const r = await pedir("PATCH", `/empresas/${EMPRESA}/cuentas/${id}`, cambio);
+      expect(r.status, JSON.stringify(cambio)).toBe(422);
+      expect(r.body["message"]).toContain("tipo ni la naturaleza");
+    }
+    const nombre = await pedir("PATCH", `/empresas/${EMPRESA}/cuentas/${id}`, {
+      nombre: "Cuenta renombrada",
+    });
+    expect(nombre.status).toBe(200);
   });
 });

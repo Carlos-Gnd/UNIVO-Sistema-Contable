@@ -118,6 +118,7 @@ function Pantallas() {
       <LoginScreen
         labels={etiquetasLogin}
         onSubmit={({ email, password }) => sesion.iniciarSesion(email, password)}
+        onDemo={(rol) => sesion.iniciarDemo(rol)}
       />
     ) : esModulo ? (
       <PantallaModulo ruta={path} />

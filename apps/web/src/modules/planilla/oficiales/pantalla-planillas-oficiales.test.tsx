@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import type { ResultadoPlanillasOficialesVista } from "@contable/shared";
 import { simularApi } from "@/test/api-simulada";
@@ -40,6 +40,16 @@ const reporte = (presentada = false): ResultadoPlanillasOficialesVista => ({
 
 const abrir = (permisos: CodigoPermiso[] = EDITAR) =>
   renderizar(<PantallaPlanillasOficiales parametros={{ empresaId: E }} />, { permisos });
+
+beforeEach(() => {
+  // La pantalla parte del mes en curso: se fija la fecha para que la prueba no dependa del día.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-30T18:00:00.000Z"));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("pantalla de planillas oficiales (HU-75, S3-T110)", () => {
   it("muestra la pestaña ISSS, el total y el formato genérico", async () => {

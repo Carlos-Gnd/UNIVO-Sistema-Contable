@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch } from "@nestjs/common";
-import { asignarRolUsuarioSchema, type MiembroEmpresa } from "@contable/shared";
+import { Body, Controller, ForbiddenException, Get, Param, ParseUUIDPipe, Patch } from "@nestjs/common";
+import { asignarRolUsuarioSchema, esCorreoDemo, type MiembroEmpresa } from "@contable/shared";
 import { UsuarioActual, type Usuario } from "../../../../compartido/usuario-actual.js";
 import { validar } from "../../../../compartido/validacion.js";
 import { AsignarRolUsuario } from "../../application/casos-asignacion-usuario.js";
@@ -31,6 +31,10 @@ export class AsignacionUsuarioController {
     @UsuarioActual() usuario: Usuario,
     @Body() cuerpo: unknown,
   ): Promise<{ mensaje: string }> {
+    // Una cuenta de demostración no cambia roles: dejaría rota la demostración para quien entre después
+    if (esCorreoDemo(usuario.email ?? "")) {
+      throw new ForbiddenException("Las cuentas de demostración no pueden cambiar roles.");
+    }
     const datos = validar(asignarRolUsuarioSchema, cuerpo);
     return this.asignarRol.ejecutar(empresaId, usuarioId, usuario.id, datos);
   }

@@ -222,9 +222,11 @@ class UnidadPrismaConciliacion implements UnidadConciliacion {
   private async vista(empresaId: string, id: string): Promise<ConciliacionBancariaVista> {
     const conciliacion = await this.tx.conciliacionBancaria.findFirst({
       where: { empresaId, id },
-      include: { cuentaTesoreria: { select: { nombre: true, cuentaId: true } } },
+      include: { cuentaTesoreria: { select: { nombre: true, cuentaId: true, sucursalId: true } } },
     });
     if (!conciliacion) throw new ConciliacionNoEncontradaError();
+    // Una cuenta ligada a una sucursal concilia solo las partidas de esa sucursal, como su saldo
+    const sucursalCuenta = conciliacion.cuentaTesoreria.sucursalId;
     const anterior = await this.tx.conciliacionBancaria.findFirst({
       where: {
         empresaId,
@@ -252,12 +254,14 @@ class UnidadPrismaConciliacion implements UnidadConciliacion {
        WHERE d.empresa_id = ${empresaId}::uuid AND d.cuenta_id = ${conciliacion.cuentaTesoreria.cuentaId}::uuid
          AND p.fecha <= ${conciliacion.fechaCorte}::date AND p.fecha >= ${desde}::date
          AND p.estado IN ('contabilizada', 'anulada') AND (d.debe <> 0 OR d.haber <> 0)
+         AND (${sucursalCuenta}::uuid IS NULL OR p.sucursal_id = ${sucursalCuenta}::uuid)
        ORDER BY p.fecha, p.creado_en, d.orden`;
     const libro = await this.tx.$queryRaw<{ saldo: string }[]>`
       SELECT COALESCE(SUM(d.debe - d.haber), 0)::numeric(14,2)::text AS saldo
         FROM partida_detalles d JOIN partidas p ON p.id = d.partida_id
        WHERE d.empresa_id = ${empresaId}::uuid AND d.cuenta_id = ${conciliacion.cuentaTesoreria.cuentaId}::uuid
-         AND p.fecha <= ${conciliacion.fechaCorte}::date AND p.estado IN ('contabilizada', 'anulada')`;
+         AND p.fecha <= ${conciliacion.fechaCorte}::date AND p.estado IN ('contabilizada', 'anulada')
+         AND (${sucursalCuenta}::uuid IS NULL OR p.sucursal_id = ${sucursalCuenta}::uuid)`;
     const filasEstado = await this.tx.lineaEstadoCuenta.findMany({
       where: { empresaId, conciliacionId: id },
       orderBy: { numeroFila: "asc" },

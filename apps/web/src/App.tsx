@@ -119,6 +119,7 @@ function Pantallas() {
         labels={etiquetasLogin}
         onSubmit={({ email, password }) => sesion.iniciarSesion(email, password)}
         onDemo={(rol) => sesion.iniciarDemo(rol)}
+        abrirDemoAlInicio={new URLSearchParams(window.location.search).has("demo")}
       />
     ) : esModulo ? (
       <PantallaModulo ruta={path} />

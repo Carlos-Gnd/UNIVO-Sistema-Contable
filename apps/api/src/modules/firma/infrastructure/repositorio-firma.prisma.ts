@@ -96,6 +96,14 @@ class UnidadFirmaPrisma implements UnidadFirma {
       VALUES (${d.id}::uuid, ${d.empresaId}::uuid, ${Buffer.from(d.pdf)})`;
   }
 
+  async veTodasLasSucursales(usuarioId: string, empresaId: string): Promise<boolean> {
+    const m = await this.tx.membresia.findFirst({
+      where: { usuarioId, empresaId, activa: true },
+      select: { todasSucursales: true },
+    });
+    return m?.todasSucursales === true;
+  }
+
   async lista(empresaId: string): Promise<EstadoFirmadoGuardado[]> {
     const filas = await this.tx.$queryRawUnsafe<Fila[]>(
       `${SELECCION} WHERE f.empresa_id = $1::uuid ORDER BY f.firmado_en DESC LIMIT 500`,

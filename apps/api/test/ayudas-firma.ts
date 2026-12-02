@@ -70,6 +70,7 @@ export class RepositorioFirmaEnMemoria implements RepositorioFirma {
   private readonly unidad: UnidadFirma = {
     clave: SECRETO_FIRMA,
     autoridad: async () => this.autoridad,
+    veTodasLasSucursales: async () => true,
     certificadoDeUsuario: async (empresaId, usuarioId, titular) => {
       const clave = `${empresaId}:${usuarioId}`;
       let certificado = this.certificados.get(clave);

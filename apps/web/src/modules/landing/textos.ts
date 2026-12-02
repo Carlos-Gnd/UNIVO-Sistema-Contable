@@ -4,7 +4,6 @@ export const TEXTOS_LANDING = {
     mes: "Un mes",
     porque: "Por qué",
     modulos: "Módulos",
-    roles: "Roles",
     entrar: "Iniciar sesión",
   },
   hero: {
@@ -26,6 +25,16 @@ export const TEXTOS_LANDING = {
       cuadra: "Balanza cuadrada",
     },
   },
+  actividad: [
+    "Partida n.º 3 contabilizada",
+    "CCF emitido y enviado",
+    "Planilla de octubre calculada",
+    "F-07 lista para presentar",
+    "Kardex actualizado con costo exacto",
+    "Conciliación bancaria cuadrada",
+    "Depreciación mensual registrada",
+    "Estado de resultados firmado",
+  ],
   mes: {
     titulo: "Un mes de CheroPhonex, de la compra a la firma",
     descripcion: "Baja por la página. Cada paso es una pantalla real del sistema con los datos del caso.",
@@ -137,6 +146,14 @@ export const TEXTOS_LANDING = {
         "Factura electrónica",
       ],
     },
+    vistazo: {
+      titulo: "Entiendes tu negocio de un vistazo",
+      texto:
+        "De cada dólar vendido en octubre, 26 centavos fueron utilidad bruta. Sin armar una sola fórmula.",
+      porcentaje: 25.93,
+      etiqueta: "Utilidad bruta",
+      resto: "Costo de ventas",
+    },
     unSolo: {
       titulo: "Todo en un solo lugar",
       texto: "Diez áreas que comparten el mismo catálogo y el mismo libro: nada de hojas de cálculo sueltas.",
@@ -156,21 +173,6 @@ export const TEXTOS_LANDING = {
       "Activo fijo",
       "Análisis y proyecciones",
     ],
-  },
-  roles: {
-    titulo: "Cada quien ve lo que le toca",
-    descripcion: "Permisos por empresa y por sucursal, verificados por el servidor en cada acción.",
-    columnas: ["Administrador", "Contador", "Auxiliar", "Solo consulta"],
-    filas: [
-      ["Registrar partidas en borrador", [true, true, true, false]],
-      ["Contabilizar y anular", [true, true, false, false]],
-      ["Cerrar períodos y declarar", [true, true, false, false]],
-      ["Firmar estados financieros", [true, true, false, false]],
-      ["Invitar usuarios y asignar roles", [true, false, false, false]],
-      ["Consultar reportes y estados", [true, true, true, true]],
-    ] as [string, boolean[]][],
-    si: "Puede",
-    no: "No puede",
   },
   confianza: {
     titulo: "Los números no se discuten",

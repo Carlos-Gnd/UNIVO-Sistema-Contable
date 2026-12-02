@@ -5,6 +5,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/sistema",
+      "destination": "/sistema.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

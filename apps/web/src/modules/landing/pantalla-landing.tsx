@@ -1,14 +1,14 @@
-import type { CSSProperties, Ref } from "react";
-import { Enlace } from "@/components/enlace";
+import { useEffect, useRef, type CSSProperties, type Ref } from "react";
 import { Isologo } from "@/components/brand";
-import { formatearDinero } from "@/lib/formato";
 import { TEXTOS_LANDING as T } from "./textos";
 import { useContador } from "./use-contador";
 import { usePasoActivo, useRevelar } from "./use-escena";
 import "@fontsource-variable/bitter";
 import "./landing.css";
 
-const dinero = (n: number) => formatearDinero(n.toFixed(2));
+/** Formato US$ 12,450.00, sin depender del paquete compartido para que esta página cargue rápido. */
+const dinero = (n: number) =>
+  `US$ ${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const estilo = (vars: Record<string, string | number>) => vars as CSSProperties;
 
 function Monto({ valor, fuerte }: { valor: number; fuerte?: boolean }) {
@@ -166,45 +166,118 @@ function Pruebas() {
   );
 }
 
+/** Inclina el panel del hero hacia el cursor: solo adorno, no pide nada al visitante. */
+function useInclinacion<T extends HTMLElement>() {
+  const ref = useRef<T | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const mover = (e: PointerEvent) => {
+      const x = e.clientX / window.innerWidth - 0.5;
+      const y = e.clientY / window.innerHeight - 0.5;
+      el.style.transform = `perspective(1100px) rotateY(${x * 9}deg) rotateX(${-y * 7}deg)`;
+    };
+    window.addEventListener("pointermove", mover, { passive: true });
+    return () => window.removeEventListener("pointermove", mover);
+  }, []);
+  return ref;
+}
+
+function Donut({ porcentaje }: { porcentaje: number }) {
+  const { ref, valor } = useContador(porcentaje, 1800);
+  const circ = 2 * Math.PI * 54;
+  return (
+    <div className="lp-donut" role="img" aria-label={`${porcentaje}%`}>
+      <svg viewBox="0 0 140 140" aria-hidden="true">
+        <circle cx="70" cy="70" r="54" className="lp-donut-base" />
+        <circle
+          cx="70"
+          cy="70"
+          r="54"
+          className="lp-donut-valor"
+          style={estilo({ "--c": circ, "--d": circ * (1 - porcentaje / 100) })}
+        />
+      </svg>
+      <b ref={ref as Ref<HTMLElement>}>{valor.toFixed(1)}%</b>
+    </div>
+  );
+}
+
+function Balanza() {
+  return (
+    <svg className="lp-balanza" viewBox="0 0 200 110" aria-hidden="true">
+      <line x1="100" y1="14" x2="100" y2="100" className="lp-balanza-eje" />
+      <line x1="60" y1="100" x2="140" y2="100" className="lp-balanza-eje" />
+      <g className="lp-balanza-brazo">
+        <line x1="30" y1="26" x2="170" y2="26" className="lp-balanza-eje" />
+        <path d="M30 26 L16 62 H44 Z" className="lp-balanza-plato" />
+        <path d="M170 26 L156 62 H184 Z" className="lp-balanza-plato" />
+      </g>
+    </svg>
+  );
+}
+
 /** Presentación pública del sistema: demuestra lo que hace con scroll, sin pedir datos al visitante. */
 export function PantallaLanding() {
   const h = T.hero;
   const q = T.porque;
+  const inclinar = useInclinacion<HTMLElement>();
   return (
     <div className="lp">
+      <div className="lp-progreso" aria-hidden="true" />
       <header className="lp-barra">
-        <Enlace href="/sistema" className="lp-marca" aria-label={T.marca}>
+        <a href="/sistema" className="lp-marca" aria-label={T.marca}>
           <Isologo alto={30} />
           <span>{T.marca}</span>
-        </Enlace>
+        </a>
         <nav aria-label="Secciones" className="lp-nav">
           <a href="#mes">{T.navegacion.mes}</a>
           <a href="#porque">{T.navegacion.porque}</a>
           <a href="#modulos">{T.navegacion.modulos}</a>
-          <a href="#roles">{T.navegacion.roles}</a>
         </nav>
-        <Enlace href="/" className="lp-entrar">
+        <a href="/" className="lp-entrar">
           {T.navegacion.entrar}
-        </Enlace>
+        </a>
       </header>
 
       <main>
         <section className="lp-hero">
           <div className="lp-luz" aria-hidden="true" />
+          <div className="lp-lluvia" aria-hidden="true">
+            {[
+              "110101",
+              "13,187.10",
+              "F-07",
+              "46,051.20",
+              "2101",
+              "643.67",
+              "7,594.99",
+              "310101",
+              "805.90",
+            ].map((n, i) => (
+              <span key={n} style={estilo({ "--i": i })}>
+                {n}
+              </span>
+            ))}
+          </div>
           <div className="lp-hero-texto">
             <h1>{h.titulo}</h1>
             <p>{h.descripcion}</p>
             <div className="lp-acciones">
-              <Enlace href="/?demo" className="lp-boton">
+              <a href="/?demo" className="lp-boton">
                 {h.demo}
-              </Enlace>
+              </a>
               <a href="#mes" className="lp-enlace">
                 {h.mes}
               </a>
             </div>
             <small>{h.nota}</small>
           </div>
-          <figure className="lp-panel" aria-label={`${h.panel.titulo}, ${h.panel.periodo}`}>
+          <figure
+            ref={inclinar as Ref<HTMLElement>}
+            className="lp-panel"
+            aria-label={`${h.panel.titulo}, ${h.panel.periodo}`}
+          >
             <figcaption>
               <b>{h.panel.titulo}</b>
               <span>{h.panel.periodo}</span>
@@ -223,6 +296,14 @@ export function PantallaLanding() {
           </figure>
         </section>
 
+        <div className="lp-cinta" aria-hidden="true">
+          <ul>
+            {[...T.actividad, ...T.actividad].map((a, i) => (
+              <li key={i}>{a}</li>
+            ))}
+          </ul>
+        </div>
+
         <Mes />
 
         <section id="porque" className="lp-porque">
@@ -232,6 +313,7 @@ export function PantallaLanding() {
               <Revelar className="lp-b lp-b--cero">
                 <h3>{q.ceroErrores.titulo}</h3>
                 <p>{q.ceroErrores.texto}</p>
+                <Balanza />
                 <div className="lp-duelo" aria-hidden="true">
                   <div className="lp-duelo-mal">
                     <b>{q.ceroErrores.mal}</b>
@@ -266,6 +348,17 @@ export function PantallaLanding() {
                   ))}
                 </ul>
               </Revelar>
+              <Revelar className="lp-b lp-b--vistazo">
+                <div>
+                  <h3>{q.vistazo.titulo}</h3>
+                  <p>{q.vistazo.texto}</p>
+                  <ul className="lp-leyenda">
+                    <li className="oro">{q.vistazo.etiqueta}</li>
+                    <li>{q.vistazo.resto}</li>
+                  </ul>
+                </div>
+                <Donut porcentaje={q.vistazo.porcentaje} />
+              </Revelar>
               <Revelar className="lp-b lp-b--solo">
                 <h3>{q.unSolo.titulo}</h3>
                 <p>{q.unSolo.texto}</p>
@@ -284,42 +377,6 @@ export function PantallaLanding() {
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
-
-        <section id="roles" className="lp-roles">
-          <div className="lp-contenido">
-            <h2>{T.roles.titulo}</h2>
-            <p className="lp-lead">{T.roles.descripcion}</p>
-            <div className="lp-tabla-roles">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">
-                      <span className="lp-oculto">Acción</span>
-                    </th>
-                    {T.roles.columnas.map((c) => (
-                      <th key={c} scope="col">
-                        {c}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {T.roles.filas.map(([accion, permisos]) => (
-                    <tr key={accion}>
-                      <th scope="row">{accion}</th>
-                      {permisos.map((ok, i) => (
-                        <td key={T.roles.columnas[i]}>
-                          <span className={ok ? "lp-si" : "lp-no"} aria-hidden="true" />
-                          <span className="lp-oculto">{ok ? T.roles.si : T.roles.no}</span>
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
           </div>
         </section>
 
@@ -343,9 +400,9 @@ export function PantallaLanding() {
           <div className="lp-contenido">
             <h2>{T.cierre.titulo}</h2>
             <p className="lp-lead">{T.cierre.descripcion}</p>
-            <Enlace href="/?demo" className="lp-boton">
+            <a href="/?demo" className="lp-boton">
               {T.cierre.demo}
-            </Enlace>
+            </a>
             <p className="lp-contacto">
               {T.cierre.contacto}{" "}
               <a href={`mailto:${T.cierre.correo}?subject=${encodeURIComponent(T.cierre.asunto)}`}>

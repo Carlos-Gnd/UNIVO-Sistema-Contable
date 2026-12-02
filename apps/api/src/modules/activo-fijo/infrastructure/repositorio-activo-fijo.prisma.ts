@@ -208,6 +208,7 @@ export class UnidadActivoFijoPrisma implements UnidadActivoFijo {
              WITH ORDINALITY AS l(cuenta_id, debe, haber, n)`;
       // El cuadre es una restricción diferida: se adelanta para que falle aquí y con un mensaje claro
       await this.tx.$executeRaw`SET CONSTRAINTS ALL IMMEDIATE`;
+      if (p.contabilizar === false) return { id: fila.id, numero: null, ambito: null };
       const [numero] = await this.tx.$queryRaw<{ numero: number; ambito: string }[]>`
         UPDATE partidas SET estado = 'contabilizada' WHERE id = ${fila.id}::uuid
         RETURNING numero, ambito_numeracion AS ambito`;

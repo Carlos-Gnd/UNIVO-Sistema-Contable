@@ -1,4 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { ReglaContableError } from "../domain/contabilizacion.js";
 import {
   validarPartida,
   type CrearPartida,
@@ -65,6 +66,18 @@ async function leerGuardada(unidad: UnidadPartidas, empresaId: string, id: strin
   return partida;
 }
 
+/** Tipos que solo genera el sistema: el cierre y la reapertura del ejercicio y la reversión de una anulación. */
+const TIPOS_RESERVADOS = ["cierre", "reapertura", "reversion"] as const;
+
+/** Una partida manual no puede llevar un tipo reservado: quedaría fuera de balanzas, estados y declaraciones. */
+function exigirTipoManual(datos: CrearPartida): void {
+  if ((TIPOS_RESERVADOS as readonly string[]).includes(datos.tipo)) {
+    throw new ReglaContableError(
+      `El tipo «${datos.tipo}» lo genera el sistema (cierre del ejercicio o anulación): una partida manual es de operación, ajuste o apertura.`,
+    );
+  }
+}
+
 const SIN_PERMISO_REGISTRAR = "Su rol no permite registrar partidas en esta empresa.";
 
 /**
@@ -103,6 +116,7 @@ export class PartidasBorrador {
         SIN_PERMISO_REGISTRAR,
       );
       if (!puedeUsarSucursal(acceso, datos.sucursalId)) throw new SucursalNoAutorizadaError();
+      if (origen === "manual") exigirTipoManual(datos);
       await validarLineas(unidad, empresaId, datos);
       const id = await unidad.crear(empresaId, datos, origen);
       return leerGuardada(unidad, empresaId, id);
@@ -128,6 +142,7 @@ export class PartidasBorrador {
       if (!actual || !puedeUsarSucursal(acceso, actual.sucursalId)) throw new PartidaNoEncontradaError();
       if (actual.estado !== "borrador") throw new NoEsBorradorError(actual.estado);
       if (!puedeUsarSucursal(acceso, datos.sucursalId)) throw new SucursalNoAutorizadaError();
+      exigirTipoManual(datos);
       await validarLineas(unidad, empresaId, datos);
       await unidad.reemplazar(partidaId, datos);
       return leerGuardada(unidad, empresaId, partidaId);

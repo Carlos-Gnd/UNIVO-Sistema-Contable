@@ -10,7 +10,8 @@
     "cargandoSucursales": "Cargando sucursales…",
     "errorSucursales": "No se pudieron cargar las sucursales",
     "sinSucursales": "No hay sucursales activas",
-    "demostracion": "demostración"
+    "demostracion": "demostración",
+    "contexto": "Empresa y sucursal activas"
   },
   "menu": {
     "etiqueta": "Menú principal",
@@ -107,5 +108,10 @@
       "es": "Español",
       "en": "English"
     }
+  },
+  "periodo": {
+    "abierto": "abierto",
+    "cerrado": "cerrado",
+    "sinPeriodo": "sin período"
   }
 }

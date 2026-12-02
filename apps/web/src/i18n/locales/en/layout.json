@@ -10,7 +10,8 @@
     "cargandoSucursales": "Loading branches…",
     "errorSucursales": "Could not load branches",
     "sinSucursales": "No active branches",
-    "demostracion": "demo"
+    "demostracion": "demo",
+    "contexto": "Active company and branch"
   },
   "menu": {
     "etiqueta": "Main menu",
@@ -107,5 +108,10 @@
       "es": "Español",
       "en": "English"
     }
+  },
+  "periodo": {
+    "abierto": "open",
+    "cerrado": "closed",
+    "sinPeriodo": "no period"
   }
 }

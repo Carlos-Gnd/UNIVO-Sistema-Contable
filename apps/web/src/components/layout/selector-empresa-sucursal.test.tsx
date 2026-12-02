@@ -1,5 +1,5 @@
 import { screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SucursalDetalle } from "@contable/shared";
 import { LayoutPrincipal } from "./layout-principal";
 import { useSucursalActiva } from "./contexto-sucursal";
@@ -135,5 +135,48 @@ describe("selector de empresa y sucursal (S1-T51)", () => {
       empresaId: "e1",
       sucursalId: "s1",
     });
+  });
+});
+
+describe("encabezado como en el prototipo", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-15T18:00:00.000Z"));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("resume empresa y sucursal en un chip y muestra el período en curso con su estado", async () => {
+    simularApi({
+      [EMPRESAS]: { cuerpo: [{ id: "e1", nombre: "Comercial Oriente" }] },
+      "GET /empresas/e1/sucursales": { cuerpo: [sucursal("s1", "e1", "San Miguel Centro", true)] },
+      "GET /empresas/e1/ejercicios": {
+        cuerpo: [
+          {
+            id: "x1",
+            anio: 2026,
+            fechaInicio: "2026-01-01",
+            fechaFin: "2026-12-31",
+            estado: "abierto",
+            periodos: [
+              {
+                id: "p11",
+                mes: 11,
+                fechaInicio: "2026-11-01",
+                fechaFin: "2026-11-30",
+                estado: "abierto",
+                cerradoEn: null,
+                motivoReapertura: null,
+              },
+            ],
+          },
+        ],
+      },
+    });
+    abrir("/empresas/e1");
+
+    const chip = await screen.findByRole("button", { name: "Empresa y sucursal activas" });
+    await waitFor(() => expect(chip).toHaveTextContent("Comercial Oriente · San Miguel Centro"));
+    expect(await screen.findByText("Noviembre 2026 · abierto")).toBeInTheDocument();
+    expect(screen.getByRole("contentinfo")).toHaveTextContent("EQUUS · Tu mejor movimiento contable · UNIVO");
   });
 });

@@ -1,5 +1,6 @@
 {
   "marca": "EQUUS",
   "cargando": "Loading…",
-  "version": "v{{version}}"
+  "version": "v{{version}}",
+  "pie": "EQUUS · Your best accounting move · UNIVO · v{{version}}"
 }

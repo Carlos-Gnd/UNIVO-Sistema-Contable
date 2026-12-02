@@ -122,6 +122,7 @@ describe("la carga es todo o nada", () => {
   it("si una partida usa una cuenta que no existe, no queda ninguna empresa a medias", async () => {
     const roto = structuredClone(caso);
     roto.empresa.nit = "0614-010190-999-9";
+    roto.empresa.nombre = "CHERO PHONEX (caso roto)"; // el nombre de una empresa también es único
     roto.partidas[10]!.lineas[0]!.cuenta = "999999";
     await expect(cargarCasoCherophonex(c, roto)).rejects.toThrow(/999999/);
     expect(await una(`select count(*)::int as n from empresas where nit = $1`, [roto.empresa.nit])).toEqual({

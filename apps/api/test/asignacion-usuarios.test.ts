@@ -35,7 +35,7 @@ async function escenario(roles: { actor: string; miembro: string }) {
   );
   await c.query(
     `insert into empresas (id, nombre, nit, tipo_contribuyente)
-     values ($1, 'Empresa prueba', $2, 'persona_natural')`,
+     values ($1, 'Empresa prueba ' || $2::text, $2, 'persona_natural')`,
     [empresaId, empresaId.replaceAll("-", "").slice(0, 14)],
   );
   const sucursal = await c.query<{ id: string }>(

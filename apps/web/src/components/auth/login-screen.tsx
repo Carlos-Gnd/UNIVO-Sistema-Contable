@@ -32,6 +32,8 @@ export type LoginScreenLabels = {
   submit: string;
   submitting: string;
   submitError: string;
+  /** Texto del enlace a la presentación pública del sistema */
+  about?: string;
   /** Si se define, el login ofrece entrar a la demostración con un rol */
   demo?: DemoLabels;
 };
@@ -43,6 +45,8 @@ type LoginScreenProps = {
   errorMessage?: string;
   onSubmit?: (credentials: { email: string; password: string }) => void | Promise<void>;
   onDemo?: (rol: RolDemo) => void | Promise<void>;
+  /** Abre directamente la elección de usuario demo (enlace «Iniciar usuarios demo» de la presentación) */
+  abrirDemoAlInicio?: boolean;
 };
 
 function LoginScreen({
@@ -52,8 +56,9 @@ function LoginScreen({
   errorMessage,
   onSubmit,
   onDemo,
+  abrirDemoAlInicio = false,
 }: LoginScreenProps) {
-  const [demoAbierto, setDemoAbierto] = useState(false);
+  const [demoAbierto, setDemoAbierto] = useState(abrirDemoAlInicio);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [emailTouched, setEmailTouched] = useState(false);
@@ -185,6 +190,15 @@ function LoginScreen({
               {submitting ? labels.submitting : labels.submit}
             </Button>
           </form>
+
+          {labels.about && (
+            <a
+              href="/sistema"
+              className="block text-center text-base text-muted-foreground underline decoration-input underline-offset-4 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              {labels.about}
+            </a>
+          )}
 
           {labels.demo && onDemo && (
             <Button

@@ -18,6 +18,9 @@ export function configurarFechaDemostracion(fecha: string | null): void {
   fechaDemostracion = fecha;
 }
 
+/** true mientras la demostración está activa (el usuario entró con una cuenta demo). */
+export const enDemostracion = (): boolean => fechaDemostracion !== null;
+
 /** Fecha con la que las pantallas proponen su período: la de la demostración si está activa, o la de hoy. */
 export function fechaDeReferencia(ahora: Date = new Date()): string {
   return fechaDemostracion ?? hoyIso(ahora);

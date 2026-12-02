@@ -8,6 +8,7 @@ import {
   type Session,
 } from "@supabase/supabase-js";
 import { fechaDeReferencia } from "@/lib/formato";
+import { mesPorDefecto } from "@/modules/tributario/pago-a-cuenta/mes-por-defecto";
 import { App } from "@/App";
 import { simularApi } from "@/test/api-simulada";
 import type { AuthCliente } from "./cliente-supabase";
@@ -355,6 +356,7 @@ describe("acceso a la demostración", () => {
     const demo = render(<App auth={simularAuth(sesionDe("demo.contador@equus.test", "Demo Contador"))} />);
     await screen.findByRole("button", { name: "Cuenta de usuario" });
     expect(fechaDeReferencia()).toBe("2026-10-31");
+    expect(mesPorDefecto()).toBe("2026-10");
     demo.unmount();
 
     render(<App auth={simularAuth(sesionDe("maria@gmail.com", "María Rivas"))} />);

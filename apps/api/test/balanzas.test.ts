@@ -411,3 +411,31 @@ describe("validaciones y permisos", () => {
     expect((await balanza(e, "ajustada", "2026-11-01", "2026-11-30", {}, AJENO)).status).toBe(404);
   });
 });
+
+describe("anular una partida de ajuste o de cierre deja las balanzas como antes de contabilizarla", () => {
+  let e: Empresa;
+
+  beforeAll(async () => {
+    e = await empresaNueva();
+    await venta(e, "2026-11-10", "100.00");
+    const ajuste = await venta(e, "2026-11-20", "50.00", "ajuste");
+    const anulacion = await fetch(`${url}/empresas/${e.empresaId}/partidas/${ajuste}/anular`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${CONTADOR}` },
+      body: JSON.stringify({ motivo: "Prueba", fecha: "2026-11-25" }),
+    });
+    expect(anulacion.status).toBe(200);
+  });
+
+  it("antes de ajustes no muestra la reversión sin su original", async () => {
+    const r = await balanza(e, "antes-ajustes", "2026-11-01", "2026-11-30");
+    expect(r.status).toBe(200);
+    expect(saldos(r.cuerpo)["110101"]).toEqual(["0.00", "0.00", "100.00", "0.00", "100.00", "0.00"]);
+  });
+
+  it("la ajustada muestra la original y su reversión, que se compensan", async () => {
+    const r = await balanza(e, "ajustada", "2026-11-01", "2026-11-30");
+    expect(r.status).toBe(200);
+    expect(saldos(r.cuerpo)["110101"]).toEqual(["0.00", "0.00", "150.00", "50.00", "100.00", "0.00"]);
+  });
+});

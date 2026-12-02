@@ -1,11 +1,18 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, screen, waitFor } from "@testing-library/react";
 import type { SucursalDetalle } from "@contable/shared";
 import { simularApi } from "@/test/api-simulada";
 import { renderizar } from "@/test/render";
 import { PantallaRazones } from "./pantalla-razones";
 
+beforeEach(() => {
+  // Las pantallas parten del mes en curso: se fija la fecha para que la prueba no dependa del día.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-30T18:00:00.000Z"));
+});
+
 afterEach(() => {
+  vi.useRealTimers();
   cleanup();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();

@@ -156,7 +156,7 @@ export class PartidasBorrador {
       const declaracion = await unidad.declaracionPresentada(empresaId, partidaId);
       if (declaracion) {
         throw new ReglaContableError(
-          `La partida respalda el ${declaracion} ya presentado y no se edita: las cifras presentadas no deben cambiar.`,
+          `La partida respalda una declaración ya presentada (${declaracion}) y no se edita: las cifras presentadas no deben cambiar.`,
         );
       }
       await validarLineasBalanceadas(unidad, empresaId, datos);

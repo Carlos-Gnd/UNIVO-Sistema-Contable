@@ -131,6 +131,11 @@ class UnidadPrisma implements UnidadPartidas {
       UNION ALL
       SELECT 'F-14' FROM pagos_a_cuenta
        WHERE empresa_id = ${empresaId}::uuid AND partida_id = ${partidaId}::uuid AND presentada_en IS NOT NULL
+      UNION ALL
+      SELECT 'planilla ISSS o AFP' FROM partidas p
+       WHERE p.id = ${partidaId}::uuid AND p.empresa_id = ${empresaId}::uuid AND p.origen = 'planilla'
+         AND EXISTS (SELECT 1 FROM planillas_presentaciones pp
+                      WHERE pp.empresa_id = p.empresa_id AND pp.periodo = date_trunc('month', p.fecha)::date)
       LIMIT 1`;
     return fila?.declaracion ?? null;
   }

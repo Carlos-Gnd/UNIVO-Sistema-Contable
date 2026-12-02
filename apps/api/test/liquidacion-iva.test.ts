@@ -569,7 +569,7 @@ describe("protección de la partida de la liquidación (HU-48)", () => {
       lineas,
     });
     expect(r.status, JSON.stringify(r.cuerpo)).toBe(422);
-    expect(JSON.stringify(r.cuerpo)).toMatch(/ya presentado/);
+    expect(JSON.stringify(r.cuerpo)).toMatch(/ya presentada \(F-07\)/);
   });
 
   it("no se presenta si las líneas de la partida se editaron después de generarla", async () => {

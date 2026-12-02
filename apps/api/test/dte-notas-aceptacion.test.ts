@@ -226,11 +226,9 @@ describe("la nota de débito y los límites (S4-T12)", () => {
     expect((await rebaja(0.01)).status).toBe(422);
   });
 
-  // HALLAZGO (S4-T12): el límite se controla por separado para las rebajas (por monto) y para las devoluciones
-  // (por unidades), así que una rebaja de 300.00 y la devolución completa de la línea de 500.00 acreditan 800.00 de
-  // un CCF de 500.00. Mientras no se corrija, la prueba se marca con it.fails: cuando el sistema rechace la segunda
-  // nota, esta prueba pasará a roja y habrá que cambiar it.fails por it.
-  it.fails("una rebaja y una devolución de la misma línea no suman más que el CCF", async () => {
+  // Una rebaja y una devolución de la misma línea nunca acreditan más que el CCF: la segunda nota se limita a lo que
+  // queda de la línea (500.00 menos los 300.00 ya rebajados) y la línea queda sin saldo por acreditar.
+  it("una rebaja y una devolución de la misma línea no suman más que el CCF", async () => {
     const cliente = s.clientes.get("264017-5")!;
     const propio = await s.emitir({
       tipoDocumento: "ccf",
@@ -246,8 +244,24 @@ describe("la nota de débito y los límites (S4-T12)", () => {
         motivo,
         lineas: [{ lineaOrden: 1, ...linea }],
       });
-    expect((await emitirNota("rebaja", { monto: 300 })).status).toBe(201);
-    // La unidad vale 500.00 y ya se acreditaron 300.00: devolverla completa pasaría de 500.00
+    const rebaja = await emitirNota("rebaja", { monto: 300 });
+    expect(rebaja.status).toBe(201);
+    // La unidad vale 500.00 y ya se acreditaron 300.00: la devolución completa acredita solo los 200.00 restantes
+    // (226.00 con IVA), no 500.00
+    const devolucion = await emitirNota("devolucion", { cantidad: 1 });
+    expect(devolucion.status).toBe(201);
+    expect(devolucion.cuerpo).toMatchObject({ total: "226.00", iva: "26.00" });
+    // El CCF queda acreditado por completo: ni más devoluciones ni más rebajas
+    const disponible = await s.pedir(
+      "GET",
+      `/notas-comerciales/disponible/venta/${propio.documentoId}`,
+      CONTADOR,
+    );
+    expect(disponible.cuerpo).toMatchObject({
+      saldo: "0.00",
+      lineas: [{ cantidadDisponible: "0.0000", montoDisponible: "0.00" }],
+    });
+    expect((await emitirNota("rebaja", { monto: 0.01 })).status).toBe(422);
     expect((await emitirNota("devolucion", { cantidad: 1 })).status).toBe(422);
   });
 

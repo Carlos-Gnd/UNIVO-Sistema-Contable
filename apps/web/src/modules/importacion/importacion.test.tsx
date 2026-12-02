@@ -194,8 +194,36 @@ describe("PantallaImportacion", () => {
     expect(screen.getByRole("table", { name: "Avisos del archivo" })).toHaveTextContent(
       "3HaberEl saldo es contrario a la naturaleza de la cuenta.",
     );
-    // La carga todavía no tiene API (S1-T70): el botón queda visible pero deshabilitado
+    // Sin sucursal elegida en el encabezado no se puede generar la partida de apertura
+    expect(screen.getByText(/Elige una sucursal en el encabezado/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Importar 2 filas" })).toBeDisabled();
+  });
+
+  it("importa el catálogo válido y avisa cuántas cuentas se agregaron", async () => {
+    const valido: ReporteCatalogo = {
+      tipo: "catalogo",
+      valido: true,
+      filasLeidas: 2,
+      errores: [],
+      advertencias: [],
+      filas: [
+        { fila: 2, codigo: "2", nombre: "Pasivo", naturaleza: "acreedora", tipo: "pasivo" },
+        { fila: 3, codigo: "21", nombre: "Pasivo corriente", naturaleza: "acreedora", tipo: "pasivo" },
+      ],
+    };
+    const peticiones = simularApi({
+      [`POST ${BASE}/catalogo/validar`]: { cuerpo: valido },
+      [`POST ${BASE}/catalogo/cargar`]: { cuerpo: { reporte: valido, creadas: 2 } },
+    });
+    const { usuario } = mostrar();
+    await validar(usuario);
+
+    await usuario.click(await screen.findByRole("button", { name: "Importar 2 filas" }));
+
+    expect(await screen.findByText("Importación terminada")).toBeInTheDocument();
+    expect(screen.getByText("Se agregaron 2 cuentas al catálogo.")).toBeInTheDocument();
+    expect(peticiones.some((p) => p.ruta === `${BASE}/catalogo/cargar`)).toBe(true);
+    expect(screen.getByRole("button", { name: "Importar otro archivo" })).toBeInTheDocument();
   });
 
   it("avisa cuando los saldos no cuadran", async () => {

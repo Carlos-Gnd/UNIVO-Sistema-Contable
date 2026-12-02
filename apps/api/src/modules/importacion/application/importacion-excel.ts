@@ -1,12 +1,16 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { comoUsuario } from "@contable/db";
 import type {
   CrearPartida,
   GenerarPartidaApertura,
+  ReporteCatalogo,
   ReporteImportacion,
+  ResultadoCargaCatalogo,
   ReporteSaldosIniciales,
   ResultadoPartidaApertura,
   TipoImportacion,
 } from "@contable/shared";
+import { BaseDatos } from "../../../compartido/base-datos.js";
 import { PartidasBorrador } from "../../contabilidad/application/partidas-borrador.js";
 import {
   EmpresaNoEncontradaError,
@@ -36,6 +40,7 @@ export class ImportacionExcel {
     @Inject(REPOSITORIO_IMPORTACION) private readonly repositorio: RepositorioImportacion,
     @Inject(LIBROS_EXCEL) private readonly libros: LibrosExcel,
     private readonly partidas: PartidasBorrador,
+    private readonly baseDatos: BaseDatos,
   ) {}
 
   private async exigirPermiso(usuarioId: string, empresaId: string) {
@@ -64,6 +69,28 @@ export class ImportacionExcel {
     const hoja = await this.libros.leerHoja(archivo, PLANTILLAS[tipo]);
     const cuentas = await this.repositorio.cuentas(empresaId);
     return tipo === "catalogo" ? validarCatalogo(hoja, cuentas) : validarSaldos(hoja, cuentas);
+  }
+
+  /**
+   * Valida el catálogo y, si no hay errores, crea todas las cuentas en una sola transacción: padres antes que
+   * hijas (el nivel y la cuenta padre los calcula la base a partir del código). Si algo falla no queda ninguna.
+   */
+  async cargarCatalogo(
+    usuarioId: string,
+    empresaId: string,
+    archivo: Buffer,
+  ): Promise<ResultadoCargaCatalogo> {
+    const reporte = (await this.validar(usuarioId, empresaId, "catalogo", archivo)) as ReporteCatalogo;
+    if (!reporte.valido) return { reporte, creadas: 0 };
+    const ordenadas = [...reporte.filas].sort(
+      (a, b) => a.codigo.length - b.codigo.length || a.codigo.localeCompare(b.codigo),
+    );
+    await comoUsuario(this.baseDatos.prisma, usuarioId, async (tx) => {
+      for (const { codigo, nombre, naturaleza, tipo } of ordenadas) {
+        await tx.cuenta.create({ data: { empresaId, codigo, nombre, naturaleza, tipo, activa: true } });
+      }
+    });
+    return { reporte, creadas: ordenadas.length };
   }
 
   async generarPartidaApertura(

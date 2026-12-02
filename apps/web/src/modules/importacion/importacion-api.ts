@@ -1,4 +1,9 @@
-import type { ReporteImportacion, TipoImportacion } from "@contable/shared";
+import type {
+  ReporteImportacion,
+  ResultadoCargaCatalogo,
+  ResultadoPartidaApertura,
+  TipoImportacion,
+} from "@contable/shared";
 import { api, apiArchivo } from "@/lib/api";
 
 const ruta = (empresaId: string, tipo: TipoImportacion) =>
@@ -22,4 +27,30 @@ export function validarArchivo(
   const formulario = new FormData();
   formulario.append("archivo", archivo);
   return api<ReporteImportacion>(`${ruta(empresaId, tipo)}/validar`, { metodo: "POST", cuerpo: formulario });
+}
+
+/** Carga el catálogo: crea las cuentas del archivo si no tiene errores. */
+export function cargarCatalogo(empresaId: string, archivo: File): Promise<ResultadoCargaCatalogo> {
+  const formulario = new FormData();
+  formulario.append("archivo", archivo);
+  return api<ResultadoCargaCatalogo>(`${ruta(empresaId, "catalogo")}/cargar`, {
+    metodo: "POST",
+    cuerpo: formulario,
+  });
+}
+
+/** Carga los saldos iniciales: crea la partida de apertura en borrador. */
+export function cargarSaldos(
+  empresaId: string,
+  archivo: File,
+  datos: { sucursalId: string; fecha: string },
+): Promise<ResultadoPartidaApertura> {
+  const formulario = new FormData();
+  formulario.append("archivo", archivo);
+  formulario.append("sucursalId", datos.sucursalId);
+  formulario.append("fecha", datos.fecha);
+  return api<ResultadoPartidaApertura>(`${ruta(empresaId, "saldos-iniciales")}/cargar`, {
+    metodo: "POST",
+    cuerpo: formulario,
+  });
 }

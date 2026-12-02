@@ -19,7 +19,7 @@ const partidas = {
   },
 };
 const controlador = new ImportacionController(
-  new ImportacionExcel(repositorio, new LibrosExcelJs(), partidas as never),
+  new ImportacionExcel(repositorio, new LibrosExcelJs(), partidas as never, {} as never),
 );
 
 describe("POST validar con una bomba zip", () => {

@@ -7,6 +7,11 @@ export interface UnidadAnulacion {
   acceso(usuarioId: string, empresaId: string): Promise<AccesoPartidas | null>;
   /** Bloquea la partida (FOR UPDATE) hasta el fin de la transacción, o null si no es de la empresa. */
   bloquear(empresaId: string, partidaId: string): Promise<PartidaAnulable | null>;
+  /**
+   * Motivo por el que la partida no se anula por la vía genérica porque otro módulo depende de ella (el cierre anual,
+   * un DTE procesado, abonos o notas vigentes sobre la venta o compra), o null si nada lo impide.
+   */
+  dependientes(empresaId: string, partidaId: string): Promise<string | null>;
   /** Registra la reversión como borrador, con su referencia a la original. Lanza ReglaContableError si la base lo rechaza. */
   crearReversion(empresaId: string, datos: DatosReversion): Promise<string>;
   /** Contabiliza la reversión: la base le asigna el correlativo. Lanza ReglaContableError si la base lo rechaza. */

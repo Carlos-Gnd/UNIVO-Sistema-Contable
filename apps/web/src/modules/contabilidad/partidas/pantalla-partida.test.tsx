@@ -143,7 +143,7 @@ describe("registro de partidas (HU-20)", () => {
       expect(await screen.findByRole("heading", { name: "Nueva partida" })).toBeInTheDocument();
       expect(await screen.findByLabelText("Sucursal")).toHaveValue(ID.s_matriz);
       expect(screen.getByLabelText("Tipo")).toHaveValue("operacion");
-      expect(screen.getByLabelText("Fecha")).toHaveValue(new Date().toLocaleDateString("en-CA"));
+      expect(screen.getByLabelText("Fecha")).toHaveValue(new Date().toLocaleDateString("en-GB"));
       expect(
         within(screen.getByLabelText("Tipo"))
           .getAllByRole("option")

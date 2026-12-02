@@ -5,6 +5,7 @@ import { simularApi } from "@/test/api-simulada";
 import { renderizar } from "@/test/render";
 import { documentoComparativo, textoPorcentaje } from "./documento-comparativo";
 import { PantallaEstadosAdicionales } from "./pantalla-estados-adicionales";
+import { escribirFecha } from "@/test/fecha";
 
 const E = "e1";
 const COMPARATIVO = `GET /empresas/${E}/estados/comparativo`;
@@ -158,7 +159,7 @@ describe("estados comparativos (S3-T29, HU-43)", () => {
 
     const desde = screen.getByLabelText("Período A: Desde");
     await usuario.clear(desde);
-    await usuario.type(desde, "2026-11-15");
+    await escribirFecha(usuario, desde, "2026-11-15");
 
     expect(
       await screen.findByText("La fecha inicial no puede ser posterior a la final."),

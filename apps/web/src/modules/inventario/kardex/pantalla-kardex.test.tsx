@@ -6,6 +6,7 @@ import { renderizar } from "@/test/render";
 import type { CodigoPermiso } from "@/modules/organizacion/permisos";
 import { crearExcelKardex, htmlKardex } from "./exportar";
 import { PantallaKardex } from "./pantalla-kardex";
+import { escribirFecha } from "@/test/fecha";
 
 const E = "e1";
 // Los identificadores de la API son UUID: el formulario valida con el mismo esquema que el servidor
@@ -145,7 +146,7 @@ describe("pantalla del kardex (HU-65, S3-T80)", () => {
     await screen.findByRole("table", { name: "Kardex CP-01" });
     expect(screen.getByLabelText("Sucursal")).toHaveValue(S1);
 
-    await usuario.type(screen.getByLabelText("Desde"), "2026-10-01");
+    await escribirFecha(usuario, screen.getByLabelText("Desde"), "2026-10-01");
     await usuario.selectOptions(screen.getByLabelText("Sucursal"), S2);
     await waitFor(() => {
       const ultima = peticiones.filter((p) => p.ruta.endsWith("/kardex")).at(-1)!;
@@ -160,8 +161,8 @@ describe("pantalla del kardex (HU-65, S3-T80)", () => {
     await screen.findByRole("table", { name: "Kardex CP-01" });
     const antes = peticiones.length;
 
-    await usuario.type(screen.getByLabelText("Desde"), "2026-10-20");
-    await usuario.type(screen.getByLabelText("Hasta"), "2026-10-01");
+    await escribirFecha(usuario, screen.getByLabelText("Desde"), "2026-10-20");
+    await escribirFecha(usuario, screen.getByLabelText("Hasta"), "2026-10-01");
 
     expect(
       await screen.findByText("La fecha inicial no puede ser posterior a la final."),

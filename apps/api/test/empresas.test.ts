@@ -1,6 +1,7 @@
 // Registro y edición de empresas (HU-06, S1-T38 y S1-T39) de punta a punta: HTTP → caso de uso → PostgreSQL.
 // Usa una base propia (contable_api_empresas) para correr en paralelo con las demás pruebas.
 import type { INestApplication } from "@nestjs/common";
+import { esNitValido } from "@contable/shared";
 import { Test } from "@nestjs/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { basePropia, crearPartida, reiniciarBase } from "../../../packages/db/test/helpers";
@@ -40,8 +41,22 @@ async function pedir(metodo: string, ruta: string, token: string | null, cuerpo?
   return { status: r.status, cuerpo: (await r.json()) as Record<string, unknown> };
 }
 
+/** NIT válido a partir de sus 13 primeros dígitos: busca el dígito verificador. */
+function nitValido(trece: string): string {
+  for (let v = 0; v <= 9; v++) {
+    const nit = `${trece.slice(0, 4)}-${trece.slice(4, 10)}-${trece.slice(10, 13)}-${v}`;
+    if (esNitValido(nit)) return nit;
+  }
+  throw new Error("sin dígito verificador");
+}
+
+const NITS_CON_NOMBRE_BASE = new Set(["06140101901015"]);
+
 const sociedad = (nit: string, extra: Record<string, unknown> = {}) => ({
-  nombre: "Comercial Oriente, S.A. de C.V.",
+  // El nombre también es único: solo las empresas que las pruebas comprueban por su nombre base lo usan
+  nombre: NITS_CON_NOMBRE_BASE.has(nit)
+    ? "Comercial Oriente, S.A. de C.V."
+    : `Comercial Oriente ${nit}, S.A. de C.V.`,
   nit,
   tipoContribuyente: "sociedad",
   ...extra,
@@ -247,6 +262,33 @@ describe("POST /empresas", () => {
   });
 });
 
+describe("el nombre de la empresa también es único", () => {
+  it("rechaza (409) un nombre ya registrado, sin distinguir mayúsculas ni espacios de más", async () => {
+    const original = sociedad(nitValido("0614020202102"), { nombre: "Distribuidora La Ceiba, S.A. de C.V." });
+    expect((await pedir("POST", "/empresas", ANA, original)).status).toBe(201);
+    const antes = (await c.query("select count(*)::int as n from empresas")).rows[0].n as number;
+
+    for (const nombre of [
+      "Distribuidora La Ceiba, S.A. de C.V.",
+      "  DISTRIBUIDORA   LA CEIBA, s.a. de c.v. ",
+    ]) {
+      const r = await pedir("POST", "/empresas", ANA, sociedad(nitValido("0614030303103"), { nombre }));
+      expect(r.status, nombre).toBe(409);
+      expect(String(r.cuerpo["message"])).toMatch(/nombre/);
+    }
+    expect((await c.query("select count(*)::int as n from empresas")).rows[0].n).toBe(antes);
+  });
+
+  it("la base lo impide aunque se salte la API", async () => {
+    await expect(
+      c.query("insert into empresas (nombre, nit, tipo_contribuyente) values ($1, $2, 'sociedad')", [
+        "distribuidora la ceiba, s.a. de c.v.",
+        nitValido("0614040404104"),
+      ]),
+    ).rejects.toThrow(/empresas_nombre_unico/);
+  });
+});
+
 describe("GET y PATCH /empresas/:id", () => {
   let empresaId: string;
 
@@ -274,7 +316,7 @@ describe("GET y PATCH /empresas/:id", () => {
     });
     expect(r.status).toBe(200);
     expect(r.cuerpo).toMatchObject({
-      nombre: "Comercial Oriente, S.A. de C.V.",
+      nombre: "Comercial Oriente 1000-000000-009-0, S.A. de C.V.",
       nombreComercial: "Ferretería Oriente",
       telefono: null,
       direccion: null,

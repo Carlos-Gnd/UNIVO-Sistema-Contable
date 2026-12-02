@@ -5,6 +5,7 @@ import { simularApi } from "@/test/api-simulada";
 import { renderizar } from "@/test/render";
 import type { CodigoPermiso } from "@/modules/organizacion/permisos";
 import { PantallaBalanceGeneral } from "./pantalla-balance-general";
+import { escribirFecha } from "@/test/fecha";
 
 const E = "e1";
 const S1 = "20000000-0000-4000-8000-000000000001";
@@ -198,7 +199,7 @@ describe("pantalla del balance general (S2-T47)", () => {
 
     const fecha = screen.getByLabelText("Al");
     await usuario.clear(fecha);
-    await usuario.type(fecha, "2026-10-31");
+    await escribirFecha(usuario, fecha, "2026-10-31");
     await usuario.selectOptions(screen.getByLabelText("Sucursal"), "Casa matriz");
 
     await waitFor(() => {

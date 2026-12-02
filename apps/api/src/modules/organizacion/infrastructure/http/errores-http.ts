@@ -8,6 +8,7 @@ import {
   CodigoSucursalDuplicadoError,
   EmpresaNoEncontradaError,
   NitDuplicadoError,
+  NombreEmpresaDuplicadoError,
   ReglaEmpresaError,
   SinPermisoError,
   SucursalNoEncontradaError,
@@ -19,7 +20,11 @@ export function aHttp(e: unknown): never {
     throw new NotFoundException(e.message);
   }
   if (e instanceof SinPermisoError) throw new ForbiddenException(e.message);
-  if (e instanceof NitDuplicadoError || e instanceof CodigoSucursalDuplicadoError) {
+  if (
+    e instanceof NitDuplicadoError ||
+    e instanceof NombreEmpresaDuplicadoError ||
+    e instanceof CodigoSucursalDuplicadoError
+  ) {
     throw new ConflictException(e.message);
   }
   if (e instanceof ReglaEmpresaError) throw new UnprocessableEntityException(e.message);

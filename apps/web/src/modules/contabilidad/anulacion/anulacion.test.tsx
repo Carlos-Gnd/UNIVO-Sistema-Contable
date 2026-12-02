@@ -4,6 +4,7 @@ import { simularApi } from "@/test/api-simulada";
 import { renderizar } from "@/test/render";
 import type { CodigoPermiso } from "@/modules/organizacion/permisos";
 import { BotonAnular } from ".";
+import { escribirFecha } from "@/test/fecha";
 
 const E = "e1";
 const P = "p1";
@@ -56,7 +57,7 @@ describe("diálogo de anulación (S2-T13)", () => {
 
     await usuario.click(screen.getByRole("button", { name: "Anular" }));
     const dialogo = screen.getByRole("dialog");
-    expect(within(dialogo).getByLabelText("Fecha de la reversión")).toHaveValue("2026-11-20");
+    expect(within(dialogo).getByLabelText("Fecha de la reversión")).toHaveValue("20/11/2026");
     await usuario.type(within(dialogo).getByLabelText("Motivo de la anulación"), "Cuenta equivocada");
     await usuario.click(within(dialogo).getByRole("button", { name: "Anular partida" }));
 
@@ -74,7 +75,7 @@ describe("diálogo de anulación (S2-T13)", () => {
     await usuario.type(within(dialogo).getByLabelText("Motivo de la anulación"), "Duplicada");
     const fecha = within(dialogo).getByLabelText("Fecha de la reversión");
     await usuario.clear(fecha);
-    await usuario.type(fecha, "2026-11-01");
+    await escribirFecha(usuario, fecha, "2026-11-01");
     await usuario.click(within(dialogo).getByRole("button", { name: "Anular partida" }));
 
     expect(fecha).toHaveAccessibleDescription(/No puede ser anterior al 10\/11\/2026/);

@@ -12,7 +12,12 @@ import type {
 } from "@contable/shared";
 import { BaseDatos } from "../../../compartido/base-datos.js";
 import { mensajeDeRegla } from "../../../compartido/mensaje-regla-db.js";
-import { CodigoSucursalDuplicadoError, NitDuplicadoError, ReglaEmpresaError } from "../domain/empresa.js";
+import {
+  CodigoSucursalDuplicadoError,
+  NitDuplicadoError,
+  NombreEmpresaDuplicadoError,
+  ReglaEmpresaError,
+} from "../domain/empresa.js";
 import type {
   AccesoSucursales,
   DatosEmpresa,
@@ -110,7 +115,33 @@ class UnidadPrisma implements UnidadEmpresas {
     }
   }
 
+  /** Rechaza el NIT o el nombre de otra empresa; el nombre se compara sin distinguir mayúsculas ni espacios de más. */
+  private async exigirNitYNombreLibres(
+    nit: string | undefined,
+    nombre: string | undefined,
+    excepto?: string,
+  ) {
+    if (nit) {
+      const otra = await this.tx.empresa.findFirst({
+        where: { nit, ...(excepto ? { id: { not: excepto } } : {}) },
+        select: { id: true },
+      });
+      if (otra) throw new NitDuplicadoError(nit);
+    }
+    if (nombre) {
+      const otra = await this.tx.empresa.findFirst({
+        where: {
+          nombre: { equals: nombre.trim().replace(/\s+/g, " "), mode: "insensitive" },
+          ...(excepto ? { id: { not: excepto } } : {}),
+        },
+        select: { id: true },
+      });
+      if (otra) throw new NombreEmpresaDuplicadoError(nombre);
+    }
+  }
+
   async crear(datos: DatosEmpresa): Promise<EmpresaDetalle> {
+    await this.exigirNitYNombreLibres(datos.nit, datos.nombre);
     try {
       return aDetalle(await this.tx.empresa.create({ data: datos }));
     } catch (e) {
@@ -155,6 +186,7 @@ class UnidadPrisma implements UnidadEmpresas {
   }
 
   async actualizar(empresaId: string, cambios: EditarEmpresa): Promise<EmpresaDetalle> {
+    await this.exigirNitYNombreLibres(cambios.nit, cambios.nombre, empresaId);
     try {
       return aDetalle(await this.tx.empresa.update({ where: { id: empresaId }, data: cambios }));
     } catch (e) {

@@ -6,6 +6,7 @@ import { renderizar } from "@/test/render";
 import type { CodigoPermiso } from "@/modules/organizacion/permisos";
 import { PantallaCobrosPagos } from "./pantalla-cobros-pagos";
 import { crearAntiguedadExcel, crearDocumentoAntiguedad } from "./antiguedad-exportar";
+import { escribirFecha } from "@/test/fecha";
 
 const E = "e1";
 const PERMISOS: CodigoPermiso[] = ["operaciones.ver", "operaciones.registrar", "tesoreria.ver"];
@@ -100,7 +101,7 @@ describe("antigüedad de saldos (HU-63, S3-T74)", () => {
     await usuario.click(screen.getByRole("button", { name: "Proveedores" }));
     const fecha = screen.getByLabelText("Al corte");
     await usuario.clear(fecha);
-    await usuario.type(fecha, "2026-10-15");
+    await escribirFecha(usuario, fecha, "2026-10-15");
     await waitFor(() => {
       const ultima = peticiones.filter((p) => p.ruta === `/empresas/${E}/antiguedad-saldos`).at(-1)!;
       expect(Object.fromEntries(ultima.consulta)).toEqual({ operacion: "compra", alFecha: "2026-10-15" });

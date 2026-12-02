@@ -23,6 +23,13 @@ export class NitDuplicadoError extends Error {
   }
 }
 
+/** Ya hay una empresa con ese nombre (sin distinguir mayúsculas ni espacios de más): el nombre también es único. */
+export class NombreEmpresaDuplicadoError extends Error {
+  constructor(nombre: string) {
+    super(`Ya existe una empresa registrada con el nombre «${nombre.trim()}».`);
+  }
+}
+
 export const PERMISO_VER_SUCURSALES = "sucursales.ver";
 export const PERMISO_GESTIONAR_SUCURSALES = "sucursales.gestionar";
 

@@ -4,6 +4,7 @@ import type { LibroDiario, RenglonDiario } from "@contable/shared";
 import { simularApi } from "@/test/api-simulada";
 import { renderizar } from "@/test/render";
 import { PantallaLibroDiario } from "./pantalla-libro-diario";
+import { escribirFecha } from "@/test/fecha";
 
 const E = "e1";
 const S1 = "20000000-0000-4000-8000-000000000001";
@@ -147,7 +148,7 @@ describe("pantalla del libro diario (S2-T17)", () => {
 
     const desde = screen.getByLabelText("Desde");
     await usuario.clear(desde);
-    await usuario.type(desde, "2026-12-15");
+    await escribirFecha(usuario, desde, "2026-12-15");
 
     expect(
       await screen.findByText("La fecha inicial no puede ser posterior a la final."),

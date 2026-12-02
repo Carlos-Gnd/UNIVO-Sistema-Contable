@@ -11,6 +11,7 @@ import type { CodigoPermiso } from "@/modules/organizacion/permisos";
 import { simularApi } from "@/test/api-simulada";
 import { renderizar } from "@/test/render";
 import { PantallaCajaChica } from "./pantalla-caja-chica";
+import { escribirFecha } from "@/test/fecha";
 
 const E = "00000000-0000-4000-8000-000000000001";
 const S = "00000000-0000-4000-8000-000000000002";
@@ -181,7 +182,7 @@ describe("pantalla de caja chica (HU-77, S3-T116)", () => {
     await usuario.selectOptions(within(dialogo).getByLabelText("Cuenta de caja chica"), CUENTA_CHICA);
     await usuario.selectOptions(within(dialogo).getByLabelText("Cuenta de origen"), CUENTA_ORIGEN);
     await usuario.clear(within(dialogo).getByLabelText("Fecha de apertura"));
-    await usuario.type(within(dialogo).getByLabelText("Fecha de apertura"), "2026-10-01");
+    await escribirFecha(usuario, within(dialogo).getByLabelText("Fecha de apertura"), "2026-10-01");
     await usuario.click(within(dialogo).getByRole("button", { name: "Abrir caja chica" }));
 
     await waitFor(() => expect(peticiones.some((peticion) => peticion.metodo === "POST")).toBe(true));
@@ -270,7 +271,7 @@ describe("pantalla de caja chica (HU-77, S3-T116)", () => {
     await within(dialogo).findByRole("option", { name: "110101 Caja general" });
     await usuario.selectOptions(within(dialogo).getByLabelText("Cuenta de origen"), CUENTA_ORIGEN);
     await usuario.clear(within(dialogo).getByLabelText("Fecha del reintegro"));
-    await usuario.type(within(dialogo).getByLabelText("Fecha del reintegro"), "2026-10-10");
+    await escribirFecha(usuario, within(dialogo).getByLabelText("Fecha del reintegro"), "2026-10-10");
     await usuario.click(within(dialogo).getByRole("button", { name: "Generar reintegro" }));
 
     await waitFor(() => expect(peticiones.some((peticion) => peticion.metodo === "POST")).toBe(true));

@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { mensajeDeError } from "@/lib/api";
-import { formatearDinero, formatearFecha, hoyIso } from "@/lib/formato";
+import { formatearDinero, formatearFecha, hoyIso, fechaDeReferencia } from "@/lib/formato";
 import { usePermiso } from "@/modules/organizacion/permisos";
 import {
   crearExcelPlanillaOficial,
@@ -24,7 +24,7 @@ type TabPlanilla = TipoPlanillaOficial;
 
 export function PantallaPlanillasOficiales({ parametros }: { parametros: Parametros }) {
   const empresaId = parametros.empresaId ?? "";
-  const [periodo, setPeriodo] = useState(hoyIso().slice(0, 7));
+  const [periodo, setPeriodo] = useState(fechaDeReferencia().slice(0, 7));
   const [tab, setTab] = useState<TabPlanilla>("isss");
   const puedePresentar = usePermiso("planilla.calcular");
   const consulta = useQuery(planillasOficialesQuery(empresaId, periodo));

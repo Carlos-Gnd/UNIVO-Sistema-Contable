@@ -11,7 +11,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { ErrorApi, mensajeDeError } from "@/lib/api";
-import { formatearDinero, formatearFecha, hoyIso } from "@/lib/formato";
+import { formatearDinero, formatearFecha, fechaDeReferencia } from "@/lib/formato";
 import { sucursalesQuery } from "@/modules/contabilidad/partidas/partidas-api";
 import { empresaQuery } from "@/modules/organizacion/empresa/empresa-api";
 import { usePermiso, usePermisos } from "@/modules/organizacion/permisos";
@@ -35,7 +35,7 @@ export function PantallaBalanceGeneral({ parametros }: { parametros: Parametros 
   const puedeVer = usePermiso("estados.ver");
   const permisos = usePermisos();
   const [filtros, setFiltros] = useState<FiltrosBalance>(() => ({
-    fecha: hoyIso(),
+    fecha: fechaDeReferencia(),
     sucursalId: "",
     formato: "",
   }));

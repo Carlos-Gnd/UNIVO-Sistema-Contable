@@ -11,7 +11,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { mensajeDeError } from "@/lib/api";
-import { formatearDinero } from "@/lib/formato";
+import { fechaDeReferencia, formatearDinero } from "@/lib/formato";
 import { sucursalesQuery } from "@/modules/contabilidad/partidas/partidas-api";
 import { usePermisos, usePermiso } from "@/modules/organizacion/permisos";
 import { TEXTOS_TABLERO as T } from "./textos";
@@ -19,10 +19,7 @@ import { tableroQuery, type TableroIndicadores } from "./tablero-api";
 import "./tablero.css";
 
 const monto = (valor: string) => formatearDinero(valor, { simbolo: false });
-const mesActual = () => {
-  const hoy = new Date();
-  return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}`;
-};
+const mesActual = () => fechaDeReferencia().slice(0, 7);
 
 function porcentajeGeometrico(valor: string, maximo: string): number {
   const tope = Dinero.de(maximo).abs();

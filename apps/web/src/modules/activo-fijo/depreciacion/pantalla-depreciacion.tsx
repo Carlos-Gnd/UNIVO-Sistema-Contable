@@ -12,7 +12,7 @@ import { Card } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { mensajeDeError } from "@/lib/api";
-import { formatearDinero, hoyIso } from "@/lib/formato";
+import { formatearDinero, fechaDeReferencia } from "@/lib/formato";
 import { activosQuery } from "../activos/activos-api";
 import { Permiso, usePermiso } from "@/modules/organizacion/permisos";
 import { CuadroActivo } from "./cuadro-activo";
@@ -27,7 +27,7 @@ const dinero = (monto: string) => formatearDinero(monto, { simbolo: false });
 export function PantallaDepreciacion({ parametros }: { parametros: Parametros }) {
   const empresaId = parametros.empresaId ?? "";
   const puedeGenerar = usePermiso("ajustes.generar");
-  const meses = mesesDisponibles(hoyIso());
+  const meses = mesesDisponibles(fechaDeReferencia());
   const [pestana, setPestana] = useState<Pestana>("mes");
   const [mes, setMes] = useState(meses[0] ?? "");
   const [confirmando, setConfirmando] = useState(false);

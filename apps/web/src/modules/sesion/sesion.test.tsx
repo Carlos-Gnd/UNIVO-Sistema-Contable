@@ -7,6 +7,7 @@ import {
   type AuthChangeEvent,
   type Session,
 } from "@supabase/supabase-js";
+import { fechaDeReferencia } from "@/lib/formato";
 import { App } from "@/App";
 import { simularApi } from "@/test/api-simulada";
 import type { AuthCliente } from "./cliente-supabase";
@@ -293,7 +294,7 @@ describe("acceso a la demostración", () => {
     await waitFor(() =>
       expect(auth.verifyOtp).toHaveBeenCalledWith({ token_hash: "hash-demo", type: "magiclink" }),
     );
-    await waitFor(() => expect(window.location.pathname).toBe("/empresas/e1"));
+    await waitFor(() => expect(window.location.pathname).toBe("/empresas/e1/tablero"));
   });
 
   it("si la demostración no está disponible muestra el error y permite volver al inicio de sesión", async () => {
@@ -343,5 +344,21 @@ describe("acceso a la demostración", () => {
 
     await usuario.click(await screen.findByRole("button", { name: "Cuenta de usuario" }));
     expect(screen.queryByRole("button", { name: "Terminar demostración" })).not.toBeInTheDocument();
+  });
+
+  it("con un usuario demo las pantallas proponen octubre de 2026; con uno normal, el mes en curso", async () => {
+    irA("/empresas/e1/sucursales");
+    simularApi({
+      "GET /empresas/e1/mis-permisos": { cuerpo: PERMISOS },
+      "GET /empresas/e1/sucursales": { cuerpo: [] },
+    });
+    const demo = render(<App auth={simularAuth(sesionDe("demo.contador@equus.test", "Demo Contador"))} />);
+    await screen.findByRole("button", { name: "Cuenta de usuario" });
+    expect(fechaDeReferencia()).toBe("2026-10-31");
+    demo.unmount();
+
+    render(<App auth={simularAuth(sesionDe("maria@gmail.com", "María Rivas"))} />);
+    await screen.findByRole("button", { name: "Cuenta de usuario" });
+    expect(fechaDeReferencia()).not.toBe("2026-10-31");
   });
 });

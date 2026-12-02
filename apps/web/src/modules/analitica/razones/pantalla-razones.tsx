@@ -14,7 +14,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { mensajeDeError } from "@/lib/api";
-import { formatearDinero, formatearFecha } from "@/lib/formato";
+import { fechaDeReferencia, formatearDinero, formatearFecha } from "@/lib/formato";
 import { sucursalesQuery } from "@/modules/contabilidad/partidas/partidas-api";
 import { usePermisos, usePermiso } from "@/modules/organizacion/permisos";
 import { balanceGeneralQuery } from "@/modules/reportes/balance-general/balance-general-api";
@@ -26,8 +26,7 @@ import { TEXTOS_RAZONES as T } from "./textos";
 import "./razones.css";
 
 function mesActual(): string {
-  const ahora = new Date();
-  return `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, "0")}`;
+  return fechaDeReferencia().slice(0, 7);
 }
 
 function rangoMes(mes: string): { desde: string; hasta: string } | null {

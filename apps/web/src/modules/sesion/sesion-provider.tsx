@@ -2,13 +2,17 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import { navegar } from "@/app/navegacion";
-import type { SesionDemo } from "@contable/shared";
+import { esCorreoDemo, type SesionDemo } from "@contable/shared";
 import { ErrorApi, api, configurarToken } from "@/lib/api";
+import { configurarFechaDemostracion } from "@/lib/formato";
 import { authSupabase, type AuthCliente } from "./cliente-supabase";
 import { SesionContext, type ValorSesion } from "./contexto";
 import { errorDeAcceso, lanzarSiHayError } from "./errores";
 import { RUTA_CAMBIAR_CONTRASENA } from "./ruta-inicial";
 import { usuarioDeSesion } from "./usuario";
+
+/** Fecha de referencia de la demostración: el último día del período con datos del caso. */
+const FECHA_DEMOSTRACION = "2026-10-31";
 
 const esNoAutorizado = (error: unknown) => error instanceof ErrorApi && error.estado === 401;
 
@@ -67,6 +71,12 @@ export function SesionProvider({
     };
   }, [auth, clienteQuery]);
 
+  // En la demostración las pantallas proponen octubre de 2026, el período con datos del caso CheroPhonex
+  const correo = sesion?.user.email ?? "";
+  useEffect(() => {
+    configurarFechaDemostracion(esCorreoDemo(correo) ? FECHA_DEMOSTRACION : null);
+  }, [correo]);
+
   const valor = useMemo<ValorSesion>(() => {
     const requerirAuth = () => {
       if (!auth) throw errorDeAcceso("sinConfigurar");
@@ -84,7 +94,7 @@ export function SesionProvider({
         const demo = await api<SesionDemo>("/demo/sesion", { metodo: "POST", cuerpo: { rol } });
         const { error } = await aut.verifyOtp({ token_hash: demo.tokenHash, type: "magiclink" });
         lanzarSiHayError(error);
-        navegar(`/empresas/${demo.empresaId}`, { reemplazar: true });
+        navegar(`/empresas/${demo.empresaId}/tablero`, { reemplazar: true });
       },
       async cerrarSesion() {
         if (auth) await auth.signOut();

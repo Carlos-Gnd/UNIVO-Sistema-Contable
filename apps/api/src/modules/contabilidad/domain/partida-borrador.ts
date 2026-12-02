@@ -76,6 +76,8 @@ export interface PartidaExistente {
   id: string;
   sucursalId: string;
   estado: EstadoPartida;
+  /** Módulo que generó la partida (manual, activo_fijo, depreciacion...) */
+  origen?: string;
 }
 
 /** Operaciones disponibles dentro de la transacción que guarda un borrador. */

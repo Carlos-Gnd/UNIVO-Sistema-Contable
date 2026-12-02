@@ -1,4 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { ReglaContableError } from "../domain/contabilizacion.js";
 import {
   validarPartida,
   type CrearPartida,
@@ -127,6 +128,12 @@ export class PartidasBorrador {
       // Una partida de una sucursal que no ve se trata como inexistente, igual que la de otra empresa
       if (!actual || !puedeUsarSucursal(acceso, actual.sucursalId)) throw new PartidaNoEncontradaError();
       if (actual.estado !== "borrador") throw new NoEsBorradorError(actual.estado);
+      // La partida de un activo fijo o de su depreciación nace del registro del activo: editarla la desviaría de él
+      if (actual.origen === "activo_fijo" || actual.origen === "depreciacion") {
+        throw new ReglaContableError(
+          "La partida proviene de activos fijos y no se edita desde contabilidad: se contabiliza tal como está o se corrige el activo.",
+        );
+      }
       if (!puedeUsarSucursal(acceso, datos.sucursalId)) throw new SucursalNoAutorizadaError();
       await validarLineas(unidad, empresaId, datos);
       await unidad.reemplazar(partidaId, datos);

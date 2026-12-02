@@ -193,6 +193,16 @@ describe("POST /empresas/:empresa/partidas", () => {
     });
   });
 
+  it("rechaza (422) los tipos que solo genera el sistema: cierre, reapertura y reversión", async () => {
+    for (const tipo of ["cierre", "reapertura", "reversion"]) {
+      const r = await crear(CONTADOR, venta("10", "10", { tipo }));
+      expect(r.status, tipo).toBe(422);
+      expect(JSON.stringify(r.cuerpo)).toContain("lo genera el sistema");
+    }
+    const apertura = await crear(CONTADOR, venta("10", "10", { tipo: "apertura" }));
+    expect(apertura.status).toBe(201);
+  });
+
   it("valida la forma del cuerpo (400)", async () => {
     const r = await crear(CONTADOR, { sucursalId: "x", fecha: "10/11/2026", tipo: "otro", lineas: [] });
     expect(r.status).toBe(400);

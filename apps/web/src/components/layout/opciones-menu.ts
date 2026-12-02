@@ -334,7 +334,6 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
         permiso: "empresa.configurar",
         ruta: enEmpresa("/tasas-planilla"),
       },
-      { id: "planillaBoletas", icono: FileText, sprint: 3, permiso: "planilla.ver" },
       {
         id: "prestaciones",
         icono: CalendarRange,

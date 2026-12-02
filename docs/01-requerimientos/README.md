@@ -2,7 +2,6 @@
 
 - [Levantamiento de requerimientos (PDF)](Levantamiento_de_Requerimientos.pdf): respuestas del docente, alcance por niveles, arquitectura, matriz de permisos y acuerdos.
 - [Casos de uso (PDF)](Casos_de_Uso.pdf): diagramas y catálogo con trazabilidad a las historias de usuario.
-- Especificación de requisitos según IEEE 830: pendiente.
 
 # Casos de uso
 

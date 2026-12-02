@@ -12,6 +12,9 @@ vi.mock("sonner", async (original) => ({
   toast: vi.fn(),
 }));
 
+import { GRUPOS_MENU } from "./opciones-menu";
+import { RUTAS, resolverRuta } from "@/app/rutas";
+
 const Vacia = () => null;
 const ruta = (patron: string): DefinicionRuta => ({ patron, componente: Vacia });
 
@@ -163,13 +166,17 @@ describe("LayoutPrincipal", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("una pantalla de un sprint futuro avisa cuándo llega y no navega", async () => {
-    const { usuario } = renderizarLayout("/empresas/e1/sucursales", ["planilla.ver"]);
-    await usuario.click(screen.getByRole("button", { name: "Abrir menú" }));
-    await usuario.click(opcion(/Planilla y boletas/));
-
-    expect(toast).toHaveBeenCalledWith("«Planilla y boletas» llega en el Sprint 3.");
-    expect(window.location.pathname).toBe("/");
+  it("todas las opciones del menú abren una pantalla registrada", () => {
+    for (const grupo of GRUPOS_MENU) {
+      for (const opcion of grupo.opciones) {
+        const ruta = opcion.ruta?.("e1");
+        expect(ruta, `la opción «${opcion.id}» no tiene ruta`).toBeDefined();
+        expect(
+          resolverRuta(ruta!, RUTAS),
+          `la ruta ${ruta} de «${opcion.id}» no tiene pantalla`,
+        ).not.toBeNull();
+      }
+    }
   });
 
   it("se busca y se abre con el teclado", async () => {

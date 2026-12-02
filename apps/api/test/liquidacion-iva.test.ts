@@ -552,6 +552,26 @@ describe("protección de la partida de la liquidación (HU-48)", () => {
     expect(r.rows[0].origen_id).toBe(oct.declaracion!.id);
   });
 
+  it("presentado el F-07, su partida contabilizada tampoco se edita", async () => {
+    const oct = (await liquidacion(2026, 10)).v;
+    const partidaId = oct.declaracion!.partidaId;
+    const lineas = (
+      await c.query(
+        `select cuenta_id, debe::text, haber::text from partida_detalles where partida_id = $1 order by orden`,
+        [partidaId],
+      )
+    ).rows.map((l) => ({ cuentaId: l.cuenta_id, debe: l.debe, haber: l.haber }));
+    const r = await pedir("PUT", `/partidas/${partidaId}/contabilizada`, {
+      sucursalId: emp.sucursalId,
+      fecha: "2026-10-31",
+      tipo: "operacion",
+      concepto: "Cambio tras presentar",
+      lineas,
+    });
+    expect(r.status, JSON.stringify(r.cuerpo)).toBe(422);
+    expect(JSON.stringify(r.cuerpo)).toMatch(/ya presentado/);
+  });
+
   it("no se presenta si las líneas de la partida se editaron después de generarla", async () => {
     const cliente = await tercero("Cliente de julio", "700100-7", "cliente");
     await registrar("ventas", "CCF-J001", "2026-07-08", "1000.00", cliente); // débito 130.00

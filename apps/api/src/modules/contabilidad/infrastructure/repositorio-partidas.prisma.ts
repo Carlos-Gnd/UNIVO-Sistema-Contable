@@ -124,6 +124,17 @@ class UnidadPrisma implements UnidadPartidas {
       WHERE c.empresa_id = ${empresaId}::uuid AND c.id = ANY(${[...ids]}::uuid[])`;
   }
 
+  async declaracionPresentada(empresaId: string, partidaId: string): Promise<string | null> {
+    const [fila] = await this.tx.$queryRaw<{ declaracion: string }[]>`
+      SELECT 'F-07' AS declaracion FROM liquidaciones_iva
+       WHERE empresa_id = ${empresaId}::uuid AND partida_id = ${partidaId}::uuid AND presentada_en IS NOT NULL
+      UNION ALL
+      SELECT 'F-14' FROM pagos_a_cuenta
+       WHERE empresa_id = ${empresaId}::uuid AND partida_id = ${partidaId}::uuid AND presentada_en IS NOT NULL
+      LIMIT 1`;
+    return fila?.declaracion ?? null;
+  }
+
   async bloquear(empresaId: string, partidaId: string): Promise<PartidaExistente | null> {
     const [fila] = await this.tx.$queryRaw<{ id: string; sucursal_id: string; estado: EstadoPartida }[]>`
       SELECT id::text, sucursal_id::text, estado::text

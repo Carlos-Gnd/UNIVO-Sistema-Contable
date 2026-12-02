@@ -1,4 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { ReglaContableError } from "../domain/contabilizacion.js";
 import {
   validarPartida,
   type CrearPartida,
@@ -152,6 +153,12 @@ export class PartidasBorrador {
       if (!actual || !puedeUsarSucursal(acceso, actual.sucursalId)) throw new PartidaNoEncontradaError();
       if (actual.estado !== "contabilizada") throw new NoEsPartidaContabilizadaError(actual.estado);
       if (!puedeUsarSucursal(acceso, datos.sucursalId)) throw new SucursalNoAutorizadaError();
+      const declaracion = await unidad.declaracionPresentada(empresaId, partidaId);
+      if (declaracion) {
+        throw new ReglaContableError(
+          `La partida respalda el ${declaracion} ya presentado y no se edita: las cifras presentadas no deben cambiar.`,
+        );
+      }
       await validarLineasBalanceadas(unidad, empresaId, datos);
       await unidad.reemplazar(partidaId, datos);
       return leerGuardada(unidad, empresaId, partidaId);

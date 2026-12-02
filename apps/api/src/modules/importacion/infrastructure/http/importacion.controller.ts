@@ -103,7 +103,10 @@ export class ImportacionController {
     return this.importacion.validar(usuario.id, empresaId, tipoImportacion, archivo.buffer).catch(aHttp);
   }
 
-  /** Valida los saldos y, si no hay errores, crea la partida de apertura en borrador (S1-T70). */
+  /**
+   * Catálogo: valida y, si no hay errores, crea las cuentas. Saldos iniciales: valida y crea la partida de
+   * apertura en borrador (S1-T70).
+   */
   @Post("cargar")
   @Permiso("catalogo.importar")
   @HttpCode(200)
@@ -115,10 +118,11 @@ export class ImportacionController {
     @Body() cuerpo: unknown,
     @UploadedFile() archivo: { buffer: Buffer } | undefined,
   ) {
-    if (tipoValido(tipo) !== "saldos-iniciales") {
-      throw new BadRequestException("La carga solo está disponible para saldos-iniciales.");
-    }
+    const tipoImportacion = tipoValido(tipo);
     if (!archivo) throw new BadRequestException("Adjunte el archivo de Excel en el campo «archivo».");
+    if (tipoImportacion === "catalogo") {
+      return this.importacion.cargarCatalogo(usuario.id, empresaId, archivo.buffer).catch(aHttp);
+    }
     const datos: GenerarPartidaApertura = validar(generarPartidaAperturaSchema, cuerpo);
     return this.importacion.generarPartidaApertura(usuario.id, empresaId, datos, archivo.buffer).catch(aHttp);
   }

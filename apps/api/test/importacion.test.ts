@@ -380,11 +380,73 @@ describe("POST /empresas/:empresa/importacion/saldos-iniciales/cargar (S1-T70)",
     ).toBe(400);
     expect(
       (
-        await cargar("catalogo", archivo, {
+        await cargar("productos", archivo, {
           sucursalId: esc.sucursalId,
           fecha: "2026-11-15",
         })
       ).status,
     ).toBe(400);
+  });
+});
+
+describe("POST /empresas/:empresa/importacion/catalogo/cargar", () => {
+  it("crea las cuentas del archivo aunque la hija aparezca antes que su padre", async () => {
+    const libro = await abrir((await descargar("catalogo")).archivo);
+    llenar(libro.getWorksheet("Catálogo")!, [
+      ["210101", "Proveedores locales", "Acreedora", "Pasivo"],
+      ["2101", "Obligaciones", "Acreedora", "Pasivo"],
+      ["21", "Pasivo corriente", "Acreedora", "Pasivo"],
+      ["2", "Pasivo", "Acreedora", "Pasivo"],
+    ]);
+    const antes = await cuantasCuentas();
+
+    const r = await cargar("catalogo", await guardar(libro), {});
+
+    expect(r.status).toBe(200);
+    expect(r.cuerpo).toMatchObject({ creadas: 4, reporte: { valido: true } });
+    expect(await cuantasCuentas()).toBe(antes + 4);
+    const filas = (
+      await c.query(
+        `select h.codigo, p.codigo as padre from cuentas h left join cuentas p on p.id = h.cuenta_padre_id
+         where h.empresa_id = $1 and h.codigo in ('2','21','2101','210101') order by h.codigo`,
+        [esc.empresaId],
+      )
+    ).rows;
+    expect(filas).toEqual(
+      [
+        { codigo: "2", padre: null },
+        { codigo: "21", padre: "2" },
+        { codigo: "210101", padre: "2101" },
+        { codigo: "2101", padre: "21" },
+      ].sort((a, b) => a.codigo.localeCompare(b.codigo)),
+    );
+  });
+
+  it("con errores no crea ninguna cuenta y devuelve el reporte", async () => {
+    const libro = await abrir((await descargar("catalogo")).archivo);
+    llenar(libro.getWorksheet("Catálogo")!, [
+      ["5", "Costos", "Deudora", "Costos y gastos"],
+      ["110101", "Caja repetida", "Deudora", "Activo"],
+    ]);
+    const antes = await cuantasCuentas();
+
+    const r = await cargar("catalogo", await guardar(libro), {});
+
+    expect(r.status).toBe(200);
+    expect(r.cuerpo).toMatchObject({ creadas: 0, reporte: { valido: false } });
+    expect(await cuantasCuentas()).toBe(antes);
+  });
+
+  it("el auxiliar no puede cargar el catálogo", async () => {
+    // Una prueba anterior le concedió catalogo.importar al rol del auxiliar: aquí se le quita
+    await c.query(
+      `delete from rol_permisos where rol_id = 3
+         and permiso_id in (select id from permisos where modulo = 'catalogo' and accion = 'importar')`,
+    );
+    const libro = await abrir((await descargar("catalogo")).archivo);
+    llenar(libro.getWorksheet("Catálogo")!, [["7", "Cuentas de orden", "Deudora", "Orden"]]);
+    const antes = await cuantasCuentas();
+    expect((await cargar("catalogo", await guardar(libro), {}, AUXILIAR)).status).toBe(403);
+    expect(await cuantasCuentas()).toBe(antes);
   });
 });

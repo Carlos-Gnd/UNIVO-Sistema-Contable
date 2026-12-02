@@ -19,6 +19,12 @@ export const generarPartidaAperturaSchema = z.object({
 });
 export type GenerarPartidaApertura = z.infer<typeof generarPartidaAperturaSchema>;
 
+/** Resultado de cargar el catálogo: si el reporte tiene errores no se crea ninguna cuenta. */
+export interface ResultadoCargaCatalogo {
+  reporte: ReporteCatalogo;
+  creadas: number;
+}
+
 export interface ResultadoPartidaApertura {
   reporte: ReporteSaldosIniciales;
   partida: PartidaVista | null;

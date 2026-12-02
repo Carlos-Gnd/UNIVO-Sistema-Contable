@@ -62,12 +62,20 @@
     "mensaje": "Qué corregir",
     "todoElArchivo": "Todo el archivo",
     "descargarReporte": "Descargar reporte de errores",
-    "cargaPendiente": "La carga del archivo todavía no está disponible: por ahora se puede validar.",
     "error": "No se pudo validar el archivo."
   },
   "reporte": {
     "hoja": "Errores",
     "archivo": "errores-{{tipo}}",
     "tipo": "Tipo"
+  },
+  "carga": {
+    "cargando": "Importando…",
+    "hecho": "Importación terminada",
+    "hechoCatalogo": "Se agregaron {{cantidad}} cuentas al catálogo.",
+    "hechoSaldos": "Se creó la partida de apertura en borrador. Revísala y contabilízala desde Partidas.",
+    "fechaApertura": "Fecha de la partida de apertura",
+    "sinSucursal": "Elige una sucursal en el encabezado para generar la partida de apertura.",
+    "error": "No se pudo importar el archivo."
   }
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, CircleCheck, Download } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -9,15 +9,17 @@ import { EncabezadoPagina, Pagina } from "@/components/pagina";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { useSucursalActiva } from "@/components/layout/contexto-sucursal";
 import { mensajeDeError } from "@/lib/api";
 import { descargarArchivo } from "@/lib/descargas";
-import { formatearDinero } from "@/lib/formato";
+import { fechaDeReferencia, formatearDinero } from "@/lib/formato";
 import { usePermiso, usePermisos } from "@/modules/organizacion/permisos";
 import { crearReporteErrores, filasConErrores, revisarArchivo } from "./archivo";
-import { descargarPlantilla, validarArchivo } from "./importacion-api";
+import { cargarCatalogo, cargarSaldos, descargarPlantilla, validarArchivo } from "./importacion-api";
 import { IndicadorPasos, PasoArchivo, PasoTipo, TablaProblemas } from "./pasos";
 
-type Paso = 0 | 1 | 2;
+type Paso = 0 | 1 | 2 | 3;
 
 const BOTON = "h-11 rounded-full px-5";
 
@@ -26,10 +28,22 @@ function ResultadoValidacion({
   reporte,
   onSubirCorregido,
   onAtras,
+  onImportar,
+  importando,
+  errorImportacion,
+  fecha,
+  onFecha,
+  sinSucursal,
 }: {
   reporte: ReporteImportacion;
   onSubirCorregido: () => void;
   onAtras: () => void;
+  onImportar: () => void;
+  importando: boolean;
+  errorImportacion: string | null;
+  fecha: string;
+  onFecha: (fecha: string) => void;
+  sinSucursal: boolean;
 }) {
   const { t } = useTranslation("importacion");
   const reporteErrores = useMutation({
@@ -103,17 +117,32 @@ function ResultadoValidacion({
         </div>
       )}
 
+      {reporte.tipo === "saldos-iniciales" && (
+        <label className="grid max-w-xs gap-1 text-sm">
+          <span className="font-medium text-foreground">{t("carga.fechaApertura")}</span>
+          <Input type="date" value={fecha} onChange={(e) => onFecha(e.target.value)} />
+        </label>
+      )}
+      {reporte.tipo === "saldos-iniciales" && sinSucursal && (
+        <Alert variant="error">{t("carga.sinSucursal")}</Alert>
+      )}
+      {errorImportacion && (
+        <Alert variant="error">
+          {t("carga.error")} {errorImportacion}
+        </Alert>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button variant="ghost" className={BOTON} onClick={onAtras}>
           {t("acciones.atras")}
         </Button>
-        <div className="flex flex-wrap items-center justify-end gap-3">
-          <span className="text-sm text-muted-foreground">{t("validacion.cargaPendiente")}</span>
-          {/* La carga (S1-T70) todavía no tiene API: por ahora solo se valida */}
-          <Button className={BOTON} disabled>
-            {t("acciones.importar", { filas: reporte.filas.length })}
-          </Button>
-        </div>
+        <Button
+          className={BOTON}
+          disabled={importando || (reporte.tipo === "saldos-iniciales" && (sinSucursal || fecha === ""))}
+          onClick={onImportar}
+        >
+          {importando ? t("carga.cargando") : t("acciones.importar", { filas: reporte.filas.length })}
+        </Button>
       </div>
     </div>
   );
@@ -132,15 +161,35 @@ export function PantallaImportacion({ parametros }: { parametros: Parametros }) 
   const [tipo, setTipo] = useState<TipoImportacion>("catalogo");
   const [archivo, setArchivo] = useState<File | null>(null);
   const [errorArchivo, setErrorArchivo] = useState<string | null>(null);
+  const [fecha, setFecha] = useState(() => fechaDeReferencia());
+  const sucursal = useSucursalActiva();
+  const consultas = useQueryClient();
 
   const plantilla = useMutation({
     mutationFn: () => descargarPlantilla(empresaId, tipo),
     onSuccess: ({ contenido, nombre }) => descargarArchivo(contenido, nombre),
     onError: (error) => toast.error(`${t("plantilla.error")} ${mensajeDeError(error)}`),
   });
+  const carga = useMutation({
+    mutationFn: async (elegido: File) =>
+      tipo === "catalogo"
+        ? cargarCatalogo(empresaId, elegido).then((r) => ({ cuentas: r.creadas, valido: r.reporte.valido }))
+        : cargarSaldos(empresaId, elegido, { sucursalId: sucursal?.sucursalId ?? "", fecha }).then((r) => ({
+            cuentas: 0,
+            valido: r.reporte.valido,
+          })),
+    onSuccess: (r) => {
+      void consultas.invalidateQueries({ queryKey: ["empresas", empresaId] });
+      if (r.valido) setPaso(3);
+    },
+  });
+
   const validacion = useMutation({
     mutationFn: (elegido: File) => validarArchivo(empresaId, tipo, elegido),
-    onSuccess: () => setPaso(2),
+    onSuccess: () => {
+      carga.reset();
+      setPaso(2);
+    },
   });
 
   function elegirArchivo(elegido: File) {
@@ -154,6 +203,7 @@ export function PantallaImportacion({ parametros }: { parametros: Parametros }) 
     setArchivo(null);
     setErrorArchivo(null);
     validacion.reset();
+    carga.reset();
     setPaso(1);
   }
 
@@ -216,7 +266,34 @@ export function PantallaImportacion({ parametros }: { parametros: Parametros }) 
               reporte={validacion.data}
               onSubirCorregido={subirOtro}
               onAtras={() => setPaso(1)}
+              onImportar={() => archivo && carga.mutate(archivo)}
+              importando={carga.isPending}
+              errorImportacion={carga.isError ? mensajeDeError(carga.error) : null}
+              fecha={fecha}
+              onFecha={setFecha}
+              sinSucursal={!sucursal}
             />
+          )}
+
+          {paso === 3 && (
+            <div className="grid gap-4">
+              <Card className="grid gap-1 p-5">
+                <span className="flex items-center gap-2 text-base font-semibold text-foreground">
+                  <CircleCheck className="size-[19px]" aria-hidden />
+                  {t("carga.hecho")}
+                </span>
+                <p className="text-sm text-muted-foreground">
+                  {tipo === "catalogo"
+                    ? t("carga.hechoCatalogo", { cantidad: carga.data?.cuentas ?? 0 })
+                    : t("carga.hechoSaldos")}
+                </p>
+              </Card>
+              <div className="flex justify-end">
+                <Button className={BOTON} onClick={subirOtro}>
+                  {t("acciones.otroArchivo")}
+                </Button>
+              </div>
+            </div>
           )}
         </>
       )}

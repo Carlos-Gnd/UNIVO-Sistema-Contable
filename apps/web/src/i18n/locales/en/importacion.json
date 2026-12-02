@@ -62,12 +62,20 @@
     "mensaje": "What to fix",
     "todoElArchivo": "Whole file",
     "descargarReporte": "Download error report",
-    "cargaPendiente": "Loading the file is not available yet: for now it can be validated.",
     "error": "Could not validate the file."
   },
   "reporte": {
     "hoja": "Errors",
     "archivo": "errors-{{tipo}}",
     "tipo": "Type"
+  },
+  "carga": {
+    "cargando": "Importing…",
+    "hecho": "Import finished",
+    "hechoCatalogo": "{{cantidad}} accounts were added to the chart.",
+    "hechoSaldos": "The opening entry was created as a draft. Review it and post it from Entries.",
+    "fechaApertura": "Opening entry date",
+    "sinSucursal": "Pick a branch in the header to generate the opening entry.",
+    "error": "The file could not be imported."
   }
 }

@@ -30,6 +30,25 @@ function EstadoPartida({ p }: { p: PartidaVista }) {
   return <Badge variant="solida">{T.estados.contabilizada}</Badge>;
 }
 
+const MESES = [
+  "Enero",
+  "Febrero",
+  "Marzo",
+  "Abril",
+  "Mayo",
+  "Junio",
+  "Julio",
+  "Agosto",
+  "Septiembre",
+  "Octubre",
+  "Noviembre",
+  "Diciembre",
+];
+const mesAnio = (desde: string) => {
+  const [anio, mes] = desde.split("-").map(Number) as [number, number];
+  return `${MESES[mes - 1]} ${anio}`;
+};
+
 /** Lista de partidas del período, con pestañas por estado, búsqueda, tipo y fechas (HU-21). */
 export function PantallaListaPartidas({ parametros }: { parametros: Parametros }) {
   const empresaId = parametros.empresaId ?? "";
@@ -61,7 +80,7 @@ export function PantallaListaPartidas({ parametros }: { parametros: Parametros }
 
   return (
     <Pagina>
-      <EncabezadoPagina titulo={T.titulo} descripcion={T.descripcion}>
+      <EncabezadoPagina titulo={T.titulo} descripcion={T.descripcion(mesAnio(mes.desde))}>
         <Button asChild className="h-11 rounded-full px-5">
           <Enlace href={`/empresas/${encodeURIComponent(empresaId)}/partidas/nueva`}>
             <Plus aria-hidden="true" />
@@ -91,7 +110,7 @@ export function PantallaListaPartidas({ parametros }: { parametros: Parametros }
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-b border-border p-4">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border p-4 lg:flex-nowrap">
           <div className="relative min-w-[220px] flex-1">
             <Search
               aria-hidden="true"
@@ -105,19 +124,21 @@ export function PantallaListaPartidas({ parametros }: { parametros: Parametros }
               onChange={(e) => setBusqueda(e.target.value)}
             />
           </div>
-          <NativeSelect
-            aria-label={T.tipo}
-            className="h-10 w-auto"
-            value={tipo}
-            onChange={(e) => setTipo(e.target.value as TipoPartida | "")}
-          >
-            <option value="">{T.todosLosTipos}</option>
-            {(Object.keys(ETIQUETA_TIPO_PARTIDA) as TipoPartida[]).map((t) => (
-              <option key={t} value={t}>
-                {ETIQUETA_TIPO_PARTIDA[t]}
-              </option>
-            ))}
-          </NativeSelect>
+          <div className="w-44 shrink-0">
+            <NativeSelect
+              aria-label={T.tipo}
+              className="h-10"
+              value={tipo}
+              onChange={(e) => setTipo(e.target.value as TipoPartida | "")}
+            >
+              <option value="">{T.todosLosTipos}</option>
+              {(Object.keys(ETIQUETA_TIPO_PARTIDA) as TipoPartida[]).map((t) => (
+                <option key={t} value={t}>
+                  {ETIQUETA_TIPO_PARTIDA[t]}
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
           <Input
             aria-label={T.desde}
             type="date"

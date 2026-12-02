@@ -1,6 +1,6 @@
 export const TEXTOS_LISTA_PARTIDAS = {
   titulo: "Partidas",
-  descripcion: "Las partidas del período. Los borradores no afectan libros ni estados.",
+  descripcion: (mes: string) => `${mes} · los borradores no afectan libros ni estados`,
   nueva: "Nueva partida",
   pestanas: { todas: "Todas", borrador: "Borradores", contabilizada: "Contabilizadas", anulada: "Anuladas" },
   buscar: "Buscar por número o concepto",

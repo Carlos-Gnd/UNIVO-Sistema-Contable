@@ -70,6 +70,7 @@ export class UnidadPrisma implements UnidadBalanza {
              COALESCE(SUM(CASE WHEN p.fecha >= ${c.desde}::date THEN d.haber END), 0)::text AS movimiento_haber
       FROM partida_detalles d
       JOIN partidas p ON p.id = d.partida_id
+      LEFT JOIN partidas po ON po.id = p.partida_revertida_id
       JOIN cuentas c ON c.id = d.cuenta_id
       WHERE p.empresa_id = ${c.empresaId}::uuid
         AND p.estado IN ('contabilizada', 'anulada')
@@ -77,7 +78,7 @@ export class UnidadPrisma implements UnidadBalanza {
         AND (${todas} OR p.sucursal_id = ANY(${[...(c.sucursales ?? [])]}::uuid[]))
         AND (
           (p.fecha < ${c.inicioEjercicio}::date AND c.tipo NOT IN ('ingresos', 'costos_gastos', 'liquidadora'))
-          OR (p.fecha >= ${c.inicioEjercicio}::date AND p.tipo = ANY(${tipos}::tipo_partida[]))
+          OR (p.fecha >= ${c.inicioEjercicio}::date AND COALESCE(po.tipo, p.tipo) = ANY(${tipos}::tipo_partida[]))
         )
       GROUP BY c.id, c.codigo, c.nombre, c.naturaleza, c.tipo
       ORDER BY c.codigo`;

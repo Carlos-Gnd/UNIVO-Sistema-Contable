@@ -15,7 +15,9 @@ import {
 } from "./supabase-auth.service.js";
 
 const VENTANA_MS = 60_000;
-const MAXIMO_RECHAZOS = 30;
+/** Tokens de forma ajena rechazados por IP y por ventana, y tope aparte (más alto) para los de forma plausible. */
+const MAXIMO_RECHAZOS_AJENOS = 30;
+const MAXIMO_RECHAZOS_PLAUSIBLES = 300;
 
 interface AuthenticatedRequest {
   ip?: string;
@@ -26,7 +28,7 @@ interface AuthenticatedRequest {
 @Injectable()
 export class SupabaseAuthGuard implements CanActivate {
   /** Tokens rechazados por IP en la última ventana (por instancia): el limitador general corre después de este guard. */
-  private readonly rechazos = new Map<string, { desde: number; cuenta: number }>();
+  private readonly rechazos = new Map<string, { desde: number; ajenos: number; plausibles: number }>();
 
   constructor(
     private readonly reflector: Reflector,
@@ -54,15 +56,16 @@ export class SupabaseAuthGuard implements CanActivate {
     }
 
     const ip = request.ip ?? "desconocida";
-    // Pasado el tope solo se cierra el paso a los tokens que no tienen la forma de los del proyecto: quien comparte la
-    // IP (una red de oficina o de clase) con un atacante sigue entrando con su token real
-    if (this.excedeRechazos(ip) && !cabeceraJwtPlausible(accessToken)) {
+    // Cada forma de token tiene su tope: así quien comparte la IP con un atacante (una red de oficina o de clase) sigue
+    // entrando con su token real, y fabricar una cabecera plausible tampoco evita el límite
+    const plausible = cabeceraJwtPlausible(accessToken);
+    if (this.excedeRechazos(ip, plausible)) {
       throw new HttpException("Demasiados intentos con un token no válido.", HttpStatus.TOO_MANY_REQUESTS);
     }
     const user = await this.supabaseAuth.verificarToken(accessToken);
 
     if (!user) {
-      this.registrarRechazo(ip);
+      this.registrarRechazo(ip, plausible);
       throw new UnauthorizedException("El token de Supabase no es válido");
     }
 
@@ -70,9 +73,10 @@ export class SupabaseAuthGuard implements CanActivate {
     return true;
   }
 
-  private excedeRechazos(ip: string): boolean {
+  private excedeRechazos(ip: string, plausible: boolean): boolean {
     const r = this.rechazos.get(ip);
-    return r !== undefined && Date.now() - r.desde < VENTANA_MS && r.cuenta >= MAXIMO_RECHAZOS;
+    if (!r || Date.now() - r.desde >= VENTANA_MS) return false;
+    return plausible ? r.plausibles >= MAXIMO_RECHAZOS_PLAUSIBLES : r.ajenos >= MAXIMO_RECHAZOS_AJENOS;
   }
 
   /** Quita las entradas vencidas y, si aun así no hay lugar, las más antiguas (el Map conserva el orden de alta). */
@@ -84,14 +88,16 @@ export class SupabaseAuthGuard implements CanActivate {
     }
   }
 
-  private registrarRechazo(ip: string): void {
+  private registrarRechazo(ip: string, plausible: boolean): void {
     const ahora = Date.now();
     const r = this.rechazos.get(ip);
     if (!r || ahora - r.desde >= VENTANA_MS) {
       if (this.rechazos.size >= 10_000) this.expirarRechazos(ahora);
-      this.rechazos.set(ip, { desde: ahora, cuenta: 1 });
+      this.rechazos.set(ip, { desde: ahora, ajenos: plausible ? 0 : 1, plausibles: plausible ? 1 : 0 });
+    } else if (plausible) {
+      r.plausibles += 1;
     } else {
-      r.cuenta += 1;
+      r.ajenos += 1;
     }
   }
 }

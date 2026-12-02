@@ -1,8 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { PantallaLanding } from "./pantalla-landing";
 
 describe("presentación pública", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+  });
+
   it("muestra el estado del caso, el recorrido del mes y la puerta a la demostración", () => {
     render(<PantallaLanding />);
     expect(
@@ -35,5 +41,41 @@ describe("presentación pública", () => {
   it("no usa guiones largos", () => {
     const { container } = render(<PantallaLanding />);
     expect(container.textContent).not.toContain("\u2014");
+  });
+
+  it("se puede cambiar a inglés y la elección se recuerda", async () => {
+    const usuario = userEvent.setup();
+    const { unmount } = render(<PantallaLanding />);
+    await usuario.click(screen.getByRole("button", { name: "Cambiar a inglés" }));
+    expect(
+      screen.getByRole("heading", { level: 1, name: /Accounting that doesn't get it wrong/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe("en");
+    unmount();
+    render(<PantallaLanding />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: /Accounting that doesn't get it wrong/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("muestra las cuatro demostraciones con los datos reales de octubre", () => {
+    render(<PantallaLanding />);
+    expect(
+      screen.getByRole("heading", { name: "De la factura a los estados, sin volver a digitar" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Las boletas de pago se generan solas" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "El mes se llena y se cierra" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Verifica un estado firmado en segundos" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("US$ 3,096.77")).toBeInTheDocument();
+  });
+
+  it("la intro es decorativa y no oculta el contenido a los lectores de pantalla", () => {
+    const { container } = render(<PantallaLanding />);
+    const intro = container.querySelector(".lp-intro");
+    expect(intro).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
   });
 });

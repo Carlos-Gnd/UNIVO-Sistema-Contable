@@ -157,4 +157,17 @@ describe("SupabaseAuthGuard", () => {
 
     await expect(guard.canActivate(context)).rejects.toBeInstanceOf(ServiceUnavailableException);
   });
+
+  it("tras muchos tokens rechazados desde una IP responde 429 sin consultar a Supabase", async () => {
+    const verificarToken = vi.fn().mockResolvedValue(null);
+    const guard = crearGuard(verificarToken);
+    const intento = () => {
+      const { context, request } = crearContexto("Bearer falso", ControladorDePrueba.prototype.rutaProtegida);
+      (request as { ip?: string }).ip = "10.0.0.9";
+      return guard.canActivate(context);
+    };
+    for (let i = 0; i < 30; i++) await expect(intento()).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(intento()).rejects.toMatchObject({ status: 429 });
+    expect(verificarToken).toHaveBeenCalledTimes(30);
+  });
 });

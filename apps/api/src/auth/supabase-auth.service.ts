@@ -6,11 +6,42 @@ export interface AuthenticatedUser {
   email?: string;
 }
 
+/** Algoritmos con los que Supabase firma los tokens de este proyecto (claves asimétricas); configurable. */
+const algoritmosPermitidos = () =>
+  new Set(
+    (process.env["JWT_ALGORITMOS_PERMITIDOS"] ?? "ES256,RS256")
+      .split(",")
+      .map((a) => a.trim())
+      .filter(Boolean),
+  );
+
+/**
+ * Revisa la cabecera del JWT sin verificarlo: un token con otro algoritmo (HS256, none) o sin `kid` no puede ser de
+ * este proyecto y, si se enviara a Supabase, cada petición provocaría una llamada saliente a /auth/v1/user.
+ */
+export function cabeceraJwtPlausible(token: string): boolean {
+  try {
+    const [cabecera] = token.split(".");
+    if (!cabecera || token.split(".").length !== 3) return false;
+    const datos = JSON.parse(Buffer.from(cabecera, "base64url").toString("utf8")) as {
+      alg?: unknown;
+      kid?: unknown;
+    };
+    return (
+      typeof datos.alg === "string" && algoritmosPermitidos().has(datos.alg) && typeof datos.kid === "string"
+    );
+  } catch {
+    return false;
+  }
+}
+
 @Injectable()
 export class SupabaseAuthService {
   private client: SupabaseClient | undefined;
 
   async verificarToken(accessToken: string): Promise<AuthenticatedUser | null> {
+    // Un token de otra forma no es de este proyecto: se descarta sin llamar a Supabase
+    if (!cabeceraJwtPlausible(accessToken)) return null;
     try {
       const { data, error } = await this.getClient().auth.getClaims(accessToken);
 

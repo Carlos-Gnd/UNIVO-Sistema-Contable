@@ -1,15 +1,29 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common";
+import {
+  CanActivate,
+  ExecutionContext,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  UnauthorizedException,
+} from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { PUBLIC_ROUTE_KEY } from "./public.decorator.js";
 import { SupabaseAuthService, type AuthenticatedUser } from "./supabase-auth.service.js";
 
+const VENTANA_MS = 60_000;
+const MAXIMO_RECHAZOS = 30;
+
 interface AuthenticatedRequest {
+  ip?: string;
   headers: Record<string, string | string[] | undefined>;
   user?: AuthenticatedUser;
 }
 
 @Injectable()
 export class SupabaseAuthGuard implements CanActivate {
+  /** Tokens rechazados por IP en la última ventana (por instancia): el limitador general corre después de este guard. */
+  private readonly rechazos = new Map<string, { desde: number; cuenta: number }>();
+
   constructor(
     private readonly reflector: Reflector,
     private readonly supabaseAuth: SupabaseAuthService,
@@ -35,13 +49,34 @@ export class SupabaseAuthGuard implements CanActivate {
       throw new UnauthorizedException("Se requiere un token Bearer de Supabase");
     }
 
+    const ip = request.ip ?? "desconocida";
+    if (this.excedeRechazos(ip)) {
+      throw new HttpException("Demasiados intentos con un token no válido.", HttpStatus.TOO_MANY_REQUESTS);
+    }
     const user = await this.supabaseAuth.verificarToken(accessToken);
 
     if (!user) {
+      this.registrarRechazo(ip);
       throw new UnauthorizedException("El token de Supabase no es válido");
     }
 
     request.user = user;
     return true;
+  }
+
+  private excedeRechazos(ip: string): boolean {
+    const r = this.rechazos.get(ip);
+    return r !== undefined && Date.now() - r.desde < VENTANA_MS && r.cuenta >= MAXIMO_RECHAZOS;
+  }
+
+  private registrarRechazo(ip: string): void {
+    const ahora = Date.now();
+    const r = this.rechazos.get(ip);
+    if (!r || ahora - r.desde >= VENTANA_MS) {
+      if (this.rechazos.size > 10_000) this.rechazos.clear();
+      this.rechazos.set(ip, { desde: ahora, cuenta: 1 });
+    } else {
+      r.cuenta += 1;
+    }
   }
 }

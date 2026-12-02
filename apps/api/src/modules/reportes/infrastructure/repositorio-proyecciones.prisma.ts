@@ -38,9 +38,10 @@ async function consultarHistorial(
           THEN d.haber - d.debe ELSE 0 END AS iva
       FROM partida_detalles d
       JOIN partidas p ON p.id = d.partida_id
+      LEFT JOIN partidas po ON po.id = p.partida_revertida_id
       JOIN cuentas c ON c.id = d.cuenta_id
       WHERE p.empresa_id = ${empresaId}::uuid AND p.estado IN ('contabilizada', 'anulada')
-        AND p.tipo <> 'cierre'
+        AND COALESCE(po.tipo, p.tipo) <> 'cierre'
         AND (${todas} OR p.sucursal_id = ANY(${[...sucursales]}::uuid[]))
     ), agregados AS (
       SELECT mes, SUM(ventas) AS ventas, SUM(gastos) AS gastos,

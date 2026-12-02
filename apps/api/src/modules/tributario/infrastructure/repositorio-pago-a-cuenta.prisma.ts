@@ -84,9 +84,10 @@ class UnidadPrisma implements UnidadPagoACuenta {
       SELECT COALESCE(SUM(d.haber - d.debe), 0)::text AS total
       FROM partida_detalles d
       JOIN partidas p ON p.id = d.partida_id
+      LEFT JOIN partidas po ON po.id = p.partida_revertida_id
       JOIN cuentas c ON c.id = d.cuenta_id
       WHERE p.empresa_id = ${empresaId}::uuid
-        AND p.estado IN ('contabilizada', 'anulada') AND p.tipo <> 'cierre'
+        AND p.estado IN ('contabilizada', 'anulada') AND COALESCE(po.tipo, p.tipo) <> 'cierre'
         AND p.fecha BETWEEN ${inicioMes(anio, mes)}::date AND ${finMes(anio, mes)}::date
         AND c.codigo ~ ${incluidos} AND c.codigo !~ ${excluidos}`;
     return Dinero.de(fila?.total ?? "0");

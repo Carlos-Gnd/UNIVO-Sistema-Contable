@@ -41,7 +41,7 @@ export function PantallaHojaTrabajo({ parametros }: { parametros: Parametros }) 
   const D = T.cuadre;
 
   return (
-    <Pagina className="max-w-[1200px]">
+    <Pagina>
       <EncabezadoPagina titulo={T.titulo} descripcion={T.descripcion} />
 
       {!puedeVer ? (

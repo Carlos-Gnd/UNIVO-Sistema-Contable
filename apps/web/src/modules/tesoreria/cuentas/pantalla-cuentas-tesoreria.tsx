@@ -48,7 +48,7 @@ export function PantallaCuentasTesoreria({ parametros }: { parametros: Parametro
   }
 
   return (
-    <Pagina className="max-w-[1200px]">
+    <Pagina className="max-w-[1000px]">
       <EncabezadoPagina titulo={T.titulo} descripcion={T.descripcion}>
         {puedeRegistrar && puedeVer && (
           <Button className="h-11 rounded-full px-5" onClick={() => setFormulario({ tipo: "nueva" })}>

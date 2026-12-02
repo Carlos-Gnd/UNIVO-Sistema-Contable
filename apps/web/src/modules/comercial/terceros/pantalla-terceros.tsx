@@ -46,7 +46,7 @@ export function PantallaTerceros({ parametros }: { parametros: Parametros }) {
   }
 
   return (
-    <Pagina className="max-w-[1120px]">
+    <Pagina>
       <EncabezadoPagina titulo={T.titulo} descripcion={T.descripcion}>
         {puedeRegistrar && (
           <Button variant="outline" className="h-11 rounded-full px-5" onClick={() => setImportando(true)}>

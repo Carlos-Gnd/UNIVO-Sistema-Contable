@@ -48,7 +48,7 @@ export function PantallaRecurrentes({ parametros }: { parametros: Parametros }) 
   const editar = useEditarPlantillaRecurrente(empresaId);
 
   return (
-    <Pagina className="max-w-[1070px] gap-6 px-4 pt-10 sm:px-6 sm:pt-12">
+    <Pagina className="max-w-[1000px] gap-6 px-4 pt-10 sm:px-6 sm:pt-12">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[36px] font-normal tracking-tight sm:text-[42px]">{T.titulo}</h1>

@@ -41,7 +41,7 @@ export function PantallaDepreciacion({ parametros }: { parametros: Parametros })
     Dinero.sumar(filas.map((f) => f[campo])).aTexto();
 
   return (
-    <Pagina>
+    <Pagina className="max-w-[1000px]">
       <EncabezadoPagina titulo={T.titulo} descripcion={T.descripcion}>
         {puedeGenerar && (
           <Button

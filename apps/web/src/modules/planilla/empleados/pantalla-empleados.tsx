@@ -55,7 +55,7 @@ export function PantallaEmpleados({ parametros }: { parametros: Parametros }) {
   }
 
   return (
-    <Pagina className="max-w-[1240px]">
+    <Pagina>
       <EncabezadoPagina titulo={T.titulo} descripcion={T.descripcion}>
         {puedeEditar && (
           <Button className="h-11 rounded-full px-5" onClick={() => setFormulario({ tipo: "nuevo" })}>

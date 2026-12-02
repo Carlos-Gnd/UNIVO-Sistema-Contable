@@ -68,7 +68,7 @@ export function PantallaLibrosIva({ parametros }: { parametros: Parametros }) {
         : consumidor.data && libroConsumidorTabular(consumidor.data);
 
   return (
-    <Pagina className="max-w-[1400px]">
+    <Pagina>
       <EncabezadoPagina titulo={T.titulo} descripcion={T.descripcion} />
 
       {!puedeVer ? (

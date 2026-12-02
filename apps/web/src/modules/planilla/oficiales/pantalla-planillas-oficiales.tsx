@@ -48,7 +48,7 @@ export function PantallaPlanillasOficiales({ parametros }: { parametros: Paramet
   }
 
   return (
-    <Pagina className="max-w-[1440px]">
+    <Pagina className="max-w-[1000px]">
       <EncabezadoPagina titulo={T.titulo} descripcion={T.descripcion} />
       <Card className="grid gap-4 p-4 sm:grid-cols-[minmax(220px,1fr)_auto] sm:items-end">
         <label className="grid gap-1.5 text-sm font-medium">

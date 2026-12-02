@@ -40,7 +40,7 @@ export function PantallaDte({ parametros }: { parametros: Parametros }) {
   const cambiar = (cambios: Partial<FiltrosDte>) => setFiltros((f) => ({ ...f, ...cambios }));
 
   return (
-    <Pagina className="max-w-[1200px]">
+    <Pagina>
       <EncabezadoPagina titulo={T.titulo} descripcion={T.descripcion}>
         {puedeVer && puedeEmitir && (
           <>

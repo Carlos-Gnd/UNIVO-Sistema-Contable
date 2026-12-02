@@ -375,7 +375,7 @@ export function PantallaCierreAnual({ parametros }: { parametros: Parametros }) 
     (numero === 5 && reaperturaCompleta);
 
   return (
-    <Pagina>
+    <Pagina className="max-w-[1000px]">
       <EncabezadoPagina titulo={T.titulo(anio)} descripcion={T.descripcion} />
 
       {!empresaId && <Alert variant="error">{T.sinEmpresa}</Alert>}

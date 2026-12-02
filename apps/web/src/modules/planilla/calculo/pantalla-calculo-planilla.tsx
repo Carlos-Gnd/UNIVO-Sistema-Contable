@@ -251,7 +251,7 @@ export function PantallaCalculoPlanilla({ parametros }: { parametros: Parametros
   const cargando = sucursales.isPending || empleados.isPending || cuentas.isPending;
 
   return (
-    <Pagina className="max-w-[1440px]">
+    <Pagina>
       <EncabezadoPagina titulo={T.titulo} descripcion={T.descripcion} />
       {!puedeCalcular && <Alert variant="error">{T.sinPermiso}</Alert>}
       {puedeCalcular && errorCarga && (

@@ -27,7 +27,7 @@ export function PantallaCobrosPagos({ parametros }: { parametros: Parametros }) 
   const empresaId = parametros.empresaId ?? "";
   const [lado, setLado] = useState<Lado>("cobrar");
   return (
-    <Pagina className="max-w-[1120px]">
+    <Pagina>
       <EncabezadoPagina titulo={T.titulo} descripcion={T.descripcion} />
       <Pestanas
         etiqueta={T.pestanas.etiqueta}

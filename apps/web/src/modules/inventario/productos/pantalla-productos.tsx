@@ -54,7 +54,7 @@ export function PantallaProductos({ parametros }: { parametros: Parametros }) {
   }
 
   return (
-    <Pagina className="max-w-[1120px]">
+    <Pagina>
       <EncabezadoPagina titulo={T.titulo} descripcion={T.descripcion}>
         <Button variant="outline" className="h-11 rounded-full px-5" onClick={() => setVerCategorias(true)}>
           <Tags aria-hidden="true" />

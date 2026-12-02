@@ -31,7 +31,7 @@ export function PantallaDeclaraciones({ parametros }: { parametros: Parametros }
   const [periodo, setPeriodo] = useState(mesPorDefecto);
 
   return (
-    <Pagina>
+    <Pagina className="max-w-[1000px]">
       <EncabezadoPagina titulo={T.titulo} descripcion={T.descripcion} />
       {!puedeVer ? (
         <Alert>{T.sinPermiso}</Alert>

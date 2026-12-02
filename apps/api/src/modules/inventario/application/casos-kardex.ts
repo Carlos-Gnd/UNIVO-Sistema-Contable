@@ -82,6 +82,10 @@ export async function registrarMovimientoKardex(
     else if (metodo === "especifico") existencias.salidaEspecifica(m.cantidad, m.costoTotal);
     else existencias.salida(m.cantidad);
   }
+  // Una fecha futura congelaría el producto: ningún movimiento posterior con fecha real se podría registrar.
+  if (datos.fecha > new Date().toISOString().slice(0, 10)) {
+    throw new ReglaProductoError("La fecha del movimiento no puede ser posterior a hoy.");
+  }
   const ultima = previos.at(-1)?.fecha;
   if (ultima && datos.fecha < ultima) {
     throw new ReglaProductoError(

@@ -269,6 +269,14 @@ describe("kardex", () => {
     expect(hastaMitad.saldoFinal.cantidad).toBe("6.0000");
   });
 
+  it("rechaza un movimiento con fecha posterior a hoy y no congela el producto", async () => {
+    const p = await nuevoProducto();
+    const futuro = await mover(p, "entrada", 5, "2099-01-01");
+    expect(futuro.status).toBe(422);
+    const normal = await mover(p, "entrada", 5, "2026-10-01");
+    expect(normal.status).toBe(201);
+  });
+
   it("las existencias de cada sucursal son independientes", async () => {
     const p = await nuevoProducto();
     await mover(p, "entrada", 5, "2026-10-01");

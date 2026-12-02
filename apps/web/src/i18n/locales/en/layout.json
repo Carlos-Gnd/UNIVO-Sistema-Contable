@@ -95,7 +95,8 @@
     "usuarios": "Users and roles",
     "bitacora": "Audit log",
     "parametros": "Settings",
-    "respaldos": "Backups"
+    "respaldos": "Backups",
+    "indicadores": "Dashboard with charts"
   },
   "cuenta": {
     "etiqueta": "User account",

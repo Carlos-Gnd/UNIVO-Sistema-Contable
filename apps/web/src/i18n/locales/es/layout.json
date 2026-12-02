@@ -95,7 +95,8 @@
     "usuarios": "Usuarios y roles",
     "bitacora": "Bitácora",
     "parametros": "Parámetros",
-    "respaldos": "Respaldos"
+    "respaldos": "Respaldos",
+    "indicadores": "Tablero con gráficas"
   },
   "cuenta": {
     "etiqueta": "Cuenta de usuario",

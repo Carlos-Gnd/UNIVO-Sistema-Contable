@@ -102,6 +102,13 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
         permiso: "analitica.ver",
         ruta: enEmpresa("/tablero"),
       },
+      {
+        id: "indicadores",
+        icono: ChartNoAxesCombined,
+        sprint: 4,
+        permiso: "analitica.ver",
+        ruta: enEmpresa("/indicadores"),
+      },
     ],
   },
   {

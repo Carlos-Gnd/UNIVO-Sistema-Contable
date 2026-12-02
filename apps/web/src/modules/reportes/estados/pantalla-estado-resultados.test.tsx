@@ -103,6 +103,31 @@ describe("estado de resultados (S2-T43, HU-37)", () => {
     ]);
   });
 
+  it("confirma que la utilidad coincide con la hoja de trabajo o avisa la diferencia", async () => {
+    const hoja = (tipo: "utilidad" | "perdida", monto: string) => ({
+      cuerpo: { lineas: [], resultado: { tipo, monto }, cuadra: true },
+    });
+    const HOJA = `GET /empresas/${E}/hoja-trabajo`;
+    simularApi({ ...BASE, [RESULTADOS]: { cuerpo: estado() }, [HOJA]: hoja("utilidad", "245.00") });
+    abrir(["estados.ver", "reportes.ver"]);
+    expect(
+      await screen.findByText("Coincide al centavo con la hoja de trabajo · US$ 245.00"),
+    ).toBeInTheDocument();
+  });
+
+  it("avisa cuando la utilidad del estado no coincide con la hoja de trabajo", async () => {
+    const HOJA = `GET /empresas/${E}/hoja-trabajo`;
+    simularApi({
+      ...BASE,
+      [RESULTADOS]: { cuerpo: estado() },
+      [HOJA]: { cuerpo: { lineas: [], resultado: { tipo: "utilidad", monto: "240.00" }, cuadra: true } },
+    });
+    abrir(["estados.ver", "reportes.ver"]);
+    expect(
+      await screen.findByText(/No coincide con la hoja de trabajo: diferencia de US\$ 5\.00/),
+    ).toBeInTheDocument();
+  });
+
   it("abre la exportación Excel con los datos del estado cargado", async () => {
     simularApi({ ...BASE, [RESULTADOS]: { cuerpo: estado() } });
     const { usuario } = abrir();

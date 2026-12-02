@@ -21,6 +21,7 @@ import { useAnexoNotas } from "../notas/anexo-notas";
 import { FiltrosDeReporte } from "../comun/filtros-reporte";
 import { errorDeFiltros, mesDe, type FiltrosEstado } from "../comun/periodo";
 import { TEXTOS_REPORTES as R } from "../comun/textos";
+import { ChipCoincideHojaTrabajo } from "./chip-coincide-hoja-trabajo";
 import { documentoEstadoResultados } from "./documento-estado-resultados";
 import { estadoResultadosQuery } from "./estados-api";
 import { filasEstadoResultados } from "./filas-estado-resultados";
@@ -82,6 +83,10 @@ export function PantallaEstadoResultados({ parametros }: { parametros: Parametro
               onCambio: (formato) => setFiltros((f) => ({ ...f, formato })),
             }}
           />
+
+          {d && !estado.isError && (
+            <ChipCoincideHojaTrabajo empresaId={empresaId} estado={d} sucursalId={filtros.sucursalId} />
+          )}
 
           {estado.isFetching && !d && (
             <p role="status" className="text-muted-foreground">

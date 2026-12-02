@@ -60,8 +60,8 @@ export const TEXTOS_ACTIVOS = {
     guardar: "Registrar activo",
     guardando: "Guardando…",
     exito: (codigo: string) => `Activo ${codigo} registrado`,
-    exitoConPartida: (codigo: string, numero: number) =>
-      `Activo ${codigo} registrado con la partida n.º ${numero}`,
+    exitoConPartida: (codigo: string) =>
+      `Activo ${codigo} registrado. Su partida de adquisición quedó en borrador para que el contador la contabilice`,
   },
   detalle: {
     descripcion: (codigo: string, sucursal: string) => `${codigo} · ${sucursal}`,
@@ -96,6 +96,7 @@ export const TEXTOS_ACTIVOS = {
     cancelar: "Cancelar",
     confirmar: "Dar de baja",
     procesando: "Dando de baja…",
-    exito: (codigo: string, numero: number) => `Activo ${codigo} dado de baja con la partida n.º ${numero}`,
+    exito: (codigo: string) =>
+      `Activo ${codigo} dado de baja. Su partida quedó en borrador para que el contador la contabilice`,
   },
 } as const;

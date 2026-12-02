@@ -125,12 +125,16 @@ class UnidadPrisma implements UnidadPartidas {
   }
 
   async bloquear(empresaId: string, partidaId: string): Promise<PartidaExistente | null> {
-    const [fila] = await this.tx.$queryRaw<{ id: string; sucursal_id: string; estado: EstadoPartida }[]>`
-      SELECT id::text, sucursal_id::text, estado::text
+    const [fila] = await this.tx.$queryRaw<
+      { id: string; sucursal_id: string; estado: EstadoPartida; origen: string }[]
+    >`
+      SELECT id::text, sucursal_id::text, estado::text, origen
       FROM partidas
       WHERE id = ${partidaId}::uuid AND empresa_id = ${empresaId}::uuid
       FOR UPDATE`;
-    return fila ? { id: fila.id, sucursalId: fila.sucursal_id, estado: fila.estado } : null;
+    return fila
+      ? { id: fila.id, sucursalId: fila.sucursal_id, estado: fila.estado, origen: fila.origen }
+      : null;
   }
 
   crear(empresaId: string, d: CrearPartida, origen: OrigenPartida = "manual"): Promise<string> {

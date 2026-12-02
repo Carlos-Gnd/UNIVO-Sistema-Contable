@@ -122,11 +122,14 @@ export interface ActivoFijoVista {
   partidaBajaId: string | null;
 }
 
-/** Partida que generó una operación del activo (alta, baja o depreciación), ya contabilizada. */
+/**
+ * Partida que generó una operación del activo (alta, baja o depreciación). La depreciación se contabiliza al generarla;
+ * el alta y la baja quedan en borrador (sin número) hasta que el contador las contabiliza.
+ */
 export interface PartidaGenerada {
   id: string;
-  numero: number;
-  ambito: string;
+  numero: number | null;
+  ambito: string | null;
 }
 
 export interface ResultadoAltaActivo {

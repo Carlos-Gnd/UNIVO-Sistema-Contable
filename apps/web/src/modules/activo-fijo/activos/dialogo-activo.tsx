@@ -100,9 +100,7 @@ function Formulario({ empresaId, sucursales, cuentas, onCerrar }: DialogoActivoP
     registrar.mutate(r.datos, {
       onSuccess: (resultado) => {
         toast.success(
-          resultado.partida
-            ? T.exitoConPartida(resultado.activo.codigo, resultado.partida.numero)
-            : T.exito(resultado.activo.codigo),
+          resultado.partida ? T.exitoConPartida(resultado.activo.codigo) : T.exito(resultado.activo.codigo),
         );
         onCerrar();
       },

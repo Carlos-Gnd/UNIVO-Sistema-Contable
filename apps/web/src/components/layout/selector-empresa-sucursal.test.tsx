@@ -36,6 +36,7 @@ function abrir(ruta: string) {
     <LayoutPrincipal ruta={ruta} empresaId="e1">
       <SucursalEnContexto />
     </LayoutPrincipal>,
+    { permisos: ["empresa.ver"] },
   );
 }
 

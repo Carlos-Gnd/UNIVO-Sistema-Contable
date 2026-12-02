@@ -114,5 +114,12 @@
     "abierto": "open",
     "cerrado": "closed",
     "sinPeriodo": "no period"
+  },
+  "sinAcceso": {
+    "titulo": "You do not have access to this screen",
+    "conRol": "Your role is {{rol}}.",
+    "sinRol": "Your role does not include this screen.",
+    "pedir": "Ask the company administrator to review your permissions.",
+    "irAlTablero": "Go to the dashboard"
   }
 }

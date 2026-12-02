@@ -114,5 +114,12 @@
     "abierto": "abierto",
     "cerrado": "cerrado",
     "sinPeriodo": "sin período"
+  },
+  "sinAcceso": {
+    "titulo": "No tienes acceso a esta pantalla",
+    "conRol": "Tu rol es {{rol}}.",
+    "sinRol": "Tu rol no incluye esta pantalla.",
+    "pedir": "Pide al administrador de la empresa que revise tus permisos.",
+    "irAlTablero": "Ir al tablero"
   }
 }

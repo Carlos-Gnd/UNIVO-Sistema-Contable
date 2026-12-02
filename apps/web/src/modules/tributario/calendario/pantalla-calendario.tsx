@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { mensajeDeError } from "@/lib/api";
-import { formatearFecha, hoyIso } from "@/lib/formato";
+import { formatearFecha, fechaDeReferencia } from "@/lib/formato";
 import { Permiso } from "@/modules/organizacion/permisos";
 import { calendarioQuery, useMarcarPresentada } from "./calendario-api";
 import { DIAS_SEMANA, ESTADOS, MESES, TEXTOS_CALENDARIO as T } from "./textos";
@@ -96,7 +96,7 @@ function FilaVencimiento({ vencimiento: v, empresaId }: { vencimiento: Vencimien
 /** Calendario tributario mensual con los vencimientos de F-07, F-14 y planillas (S3-T56, HU-52). */
 export function PantallaCalendario({ parametros }: { parametros: Parametros }) {
   const empresaId = parametros.empresaId ?? "";
-  const hoy = hoyIso();
+  const hoy = fechaDeReferencia();
   const [mes, setMes] = useState(hoy.slice(0, 7));
   const [dia, setDia] = useState<number | null>(null);
   const calendario = useQuery(calendarioQuery(empresaId, mes));

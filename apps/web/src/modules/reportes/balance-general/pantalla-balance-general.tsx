@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 import { NOMBRES_ESTADOS, type SeccionEstado } from "@contable/shared";
 import type { Parametros } from "@/app/rutas";
+import { PestanasEstados } from "../comun/pestanas-estados";
+import { TEXTOS_ESTADOS_FINANCIEROS } from "../comun/textos-estados-financieros";
 import { EncabezadoPagina, Pagina } from "@/components/pagina";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -11,7 +13,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { ErrorApi, mensajeDeError } from "@/lib/api";
-import { formatearDinero, formatearFecha, hoyIso } from "@/lib/formato";
+import { formatearDinero, formatearFecha, fechaDeReferencia } from "@/lib/formato";
 import { sucursalesQuery } from "@/modules/contabilidad/partidas/partidas-api";
 import { empresaQuery } from "@/modules/organizacion/empresa/empresa-api";
 import { usePermiso, usePermisos } from "@/modules/organizacion/permisos";
@@ -35,7 +37,7 @@ export function PantallaBalanceGeneral({ parametros }: { parametros: Parametros 
   const puedeVer = usePermiso("estados.ver");
   const permisos = usePermisos();
   const [filtros, setFiltros] = useState<FiltrosBalance>(() => ({
-    fecha: hoyIso(),
+    fecha: fechaDeReferencia(),
     sucursalId: "",
     formato: "",
   }));
@@ -60,7 +62,10 @@ export function PantallaBalanceGeneral({ parametros }: { parametros: Parametros 
 
   return (
     <Pagina className="max-w-[1200px]">
-      <EncabezadoPagina titulo={N.titulo} descripcion={T.descripcion}>
+      <EncabezadoPagina
+        titulo={TEXTOS_ESTADOS_FINANCIEROS.titulo}
+        descripcion={TEXTOS_ESTADOS_FINANCIEROS.descripcion}
+      >
         {d && empresa.data && (
           <>
             <ExportarEstado
@@ -77,6 +82,7 @@ export function PantallaBalanceGeneral({ parametros }: { parametros: Parametros 
           </>
         )}
       </EncabezadoPagina>
+      <PestanasEstados empresaId={empresaId} activa="balance" />
 
       {!puedeVer ? (
         <Alert>{R.sinPermiso}</Alert>

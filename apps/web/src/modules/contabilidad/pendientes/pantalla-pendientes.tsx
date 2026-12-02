@@ -62,7 +62,7 @@ export function PantallaPendientes({ parametros }: { parametros: Parametros }) {
   const todasMarcadas = seleccionables.length > 0 && seleccionadas.length === seleccionables.length;
 
   return (
-    <Pagina>
+    <Pagina className="max-w-[1120px]">
       <EncabezadoPagina titulo={t("titulo")} descripcion={t("descripcion")}>
         <Button asChild className="h-11 rounded-full px-5">
           <Enlace href={`/empresas/${encodeURIComponent(empresaId)}/partidas/nueva`}>

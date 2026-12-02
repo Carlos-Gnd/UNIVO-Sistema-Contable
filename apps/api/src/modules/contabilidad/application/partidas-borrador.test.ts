@@ -56,6 +56,7 @@ function caso(o: Opciones = {}) {
           },
     cuentas: async (_e, ids) => CUENTAS.filter((c) => ids.includes(c.id)),
     bloquear: async (_e, id) => o.existentes?.find((p) => p.id === id) ?? null,
+    listar: async () => [],
     declaracionPresentada: async () => null,
     listarBorradores: async (empresaId, todasSucursales, sucursales) => {
       alcanceBorradores = { empresaId, todasSucursales, sucursales };

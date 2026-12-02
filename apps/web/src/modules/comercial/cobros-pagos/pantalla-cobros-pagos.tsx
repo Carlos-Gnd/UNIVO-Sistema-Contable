@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { mensajeDeError } from "@/lib/api";
-import { formatearDinero, formatearFecha, hoyIso } from "@/lib/formato";
+import { formatearDinero, formatearFecha, fechaDeReferencia } from "@/lib/formato";
 import { usePermiso } from "@/modules/organizacion/permisos";
 import { Pestanas } from "@/modules/reportes/comun/pestanas";
 import { abonosQuery, pendientesQuery } from "./cobros-pagos-api";
@@ -27,7 +27,7 @@ export function PantallaCobrosPagos({ parametros }: { parametros: Parametros }) 
   const empresaId = parametros.empresaId ?? "";
   const [lado, setLado] = useState<Lado>("cobrar");
   return (
-    <Pagina className="max-w-[1120px]">
+    <Pagina>
       <EncabezadoPagina titulo={T.titulo} descripcion={T.descripcion} />
       <Pestanas
         etiqueta={T.pestanas.etiqueta}
@@ -62,7 +62,7 @@ function SaldosPorLado({ empresaId, lado }: { empresaId: string; lado: LadoSaldo
   const seleccion = documentos.filter((d) => elegidos.has(d.id));
   const terceroElegido = seleccion[0]?.tercero.id;
   const saldoElegido = Dinero.sumar(seleccion.map((d) => d.saldo)).aTexto();
-  const hoy = hoyIso();
+  const hoy = fechaDeReferencia();
 
   const alternar = (d: DocumentoPendiente, marcado: boolean) =>
     setElegidos((s) => {

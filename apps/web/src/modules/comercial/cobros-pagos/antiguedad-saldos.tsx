@@ -18,7 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { mensajeDeError } from "@/lib/api";
-import { formatearDinero, formatearFecha, hoyIso } from "@/lib/formato";
+import { formatearDinero, formatearFecha, fechaDeReferencia } from "@/lib/formato";
 import { empresaQuery } from "@/modules/organizacion/empresa/empresa-api";
 import { antiguedadQuery } from "./antiguedad-api";
 import { crearAntiguedadExcel, descargarAntiguedadExcel, imprimirAntiguedad } from "./antiguedad-exportar";
@@ -27,7 +27,7 @@ import { TEXTOS_ANTIGUEDAD as T } from "./textos";
 /** Antigüedad de saldos (HU-63): clientes o proveedores por tramos de atraso, con exportación a PDF y Excel. */
 export function AntiguedadSaldos({ empresaId }: { empresaId: string }) {
   const [operacion, setOperacion] = useState<OperacionComercial>("venta");
-  const [alFecha, setAlFecha] = useState(hoyIso());
+  const [alFecha, setAlFecha] = useState(fechaDeReferencia());
   const empresa = useQuery(empresaQuery(empresaId));
   const reporte = useQuery({ ...antiguedadQuery(empresaId, operacion, alFecha), enabled: alFecha !== "" });
   const datos = { empresa: empresa.data?.nombre ?? "" };

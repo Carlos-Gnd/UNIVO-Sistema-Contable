@@ -150,7 +150,7 @@ export function PantallaRespaldos({ parametros }: { parametros: Parametros }) {
 
   const lista = respaldos.data ?? [];
   return (
-    <Pagina className="max-w-[1200px]">
+    <Pagina className="max-w-[1000px]">
       <EncabezadoPagina titulo={T.titulo} descripcion={T.descripcion} />
       {!puedeVer && <Alert variant="error">{T.sinPermiso}</Alert>}
       {error && <Alert variant="error">{error}</Alert>}

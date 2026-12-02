@@ -1,9 +1,9 @@
 import type { FormatoEstados } from "@contable/shared";
-import { hoyIso } from "@/lib/formato";
+import { fechaDeReferencia } from "@/lib/formato";
 import { TEXTOS_REPORTES } from "./textos";
 
 /** Primer y último día del mes de la fecha dada (AAAA-MM-DD), para proponer el período de un reporte. */
-export function mesDe(fecha: string = hoyIso()): { desde: string; hasta: string } {
+export function mesDe(fecha: string = fechaDeReferencia()): { desde: string; hasta: string } {
   const [anio, mes] = fecha.split("-").map(Number) as [number, number];
   const ultimo = new Date(Date.UTC(anio, mes, 0)).getUTCDate();
   const mm = String(mes).padStart(2, "0");

@@ -99,7 +99,7 @@ export function PantallaCuentas({ parametros }: { parametros: Parametros }) {
   }
 
   return (
-    <Pagina className="max-w-[1200px]">
+    <Pagina>
       <EncabezadoPagina titulo={T.titulo} descripcion={T.descripcion}>
         {existeVistaArbol && (
           <Button

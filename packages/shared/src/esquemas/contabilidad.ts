@@ -155,6 +155,17 @@ export interface ExplicacionDidacticaPartida {
 }
 
 /** Partida como la devuelve la API, con sus totales calculados con decimal.js (HU-20 y HU-21). */
+/** Filtros del listado de partidas (todas las contabilizadas, anuladas y en borrador de las sucursales visibles). */
+export const consultaPartidasSchema = z.object({
+  estado: z.enum(["borrador", "contabilizada", "anulada"]).optional(),
+  tipo: tipoPartidaSchema.optional(),
+  desde: fechaSchema.optional(),
+  hasta: fechaSchema.optional(),
+  /** Texto contenido en el concepto, el documento o el número de la partida */
+  busqueda: z.string().trim().max(100).optional(),
+});
+export type ConsultaPartidas = z.infer<typeof consultaPartidasSchema>;
+
 export interface PartidaVista {
   id: string;
   sucursalId: string;

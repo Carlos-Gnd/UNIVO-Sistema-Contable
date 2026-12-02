@@ -9,9 +9,15 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
+  Query,
   UnprocessableEntityException,
 } from "@nestjs/common";
-import { crearPartidaSchema, editarPartidaSchema, type PartidaVista } from "@contable/shared";
+import {
+  consultaPartidasSchema,
+  crearPartidaSchema,
+  editarPartidaSchema,
+  type PartidaVista,
+} from "@contable/shared";
 import { UsuarioActual, type Usuario } from "../../../../compartido/usuario-actual.js";
 import { validar } from "../../../../compartido/validacion.js";
 import { PartidasBorrador } from "../../application/partidas-borrador.js";
@@ -55,6 +61,19 @@ export class PartidasController {
   constructor(private readonly partidas: PartidasBorrador) {}
 
   /** Lista los borradores de las sucursales visibles, con su diferencia debe/haber (S1-T82). */
+  /** Lista las partidas con filtros de estado, tipo, fechas y texto, de las sucursales visibles. */
+  @AutorizaEnCasoDeUso("El caso de uso valida el permiso de partidas y las sucursales del usuario.")
+  @Get()
+  listar(
+    @UsuarioActual() usuario: Usuario,
+    @Param("empresaId", ParseUUIDPipe) empresaId: string,
+    @Query() consulta: unknown,
+  ): Promise<PartidaVista[]> {
+    return this.partidas
+      .listar(usuario.id, empresaId, validar(consultaPartidasSchema, consulta))
+      .catch(aHttp);
+  }
+
   @AutorizaEnCasoDeUso("El caso de uso valida el permiso de partidas y las sucursales del usuario.")
   @Get("borradores")
   listarBorradores(

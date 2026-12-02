@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { NOMBRES_ESTADOS } from "@contable/shared";
 import type { Parametros } from "@/app/rutas";
+import { PestanasEstados } from "../comun/pestanas-estados";
+import { TEXTOS_ESTADOS_FINANCIEROS } from "../comun/textos-estados-financieros";
 import { EncabezadoPagina, Pagina } from "@/components/pagina";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ import { useAnexoNotas } from "../notas/anexo-notas";
 import { FiltrosDeReporte } from "../comun/filtros-reporte";
 import { errorDeFiltros, mesDe, type FiltrosEstado } from "../comun/periodo";
 import { TEXTOS_REPORTES as R } from "../comun/textos";
+import { ChipCoincideHojaTrabajo } from "./chip-coincide-hoja-trabajo";
 import { documentoEstadoResultados } from "./documento-estado-resultados";
 import { estadoResultadosQuery } from "./estados-api";
 import { filasEstadoResultados } from "./filas-estado-resultados";
@@ -46,8 +48,8 @@ export function PantallaEstadoResultados({ parametros }: { parametros: Parametro
   return (
     <Pagina className="max-w-[1000px]">
       <EncabezadoPagina
-        titulo={d?.titulo ?? NOMBRES_ESTADOS.clase.resultados.titulo}
-        descripcion={T.descripcion}
+        titulo={TEXTOS_ESTADOS_FINANCIEROS.titulo}
+        descripcion={TEXTOS_ESTADOS_FINANCIEROS.descripcion}
       >
         {d && empresa.data && (
           <>
@@ -65,6 +67,7 @@ export function PantallaEstadoResultados({ parametros }: { parametros: Parametro
           </>
         )}
       </EncabezadoPagina>
+      <PestanasEstados empresaId={empresaId} activa="resultados" />
 
       {!puedeVer ? (
         <Alert>{R.sinPermiso}</Alert>
@@ -80,6 +83,10 @@ export function PantallaEstadoResultados({ parametros }: { parametros: Parametro
               onCambio: (formato) => setFiltros((f) => ({ ...f, formato })),
             }}
           />
+
+          {d && !estado.isError && (
+            <ChipCoincideHojaTrabajo empresaId={empresaId} estado={d} sucursalId={filtros.sucursalId} />
+          )}
 
           {estado.isFetching && !d && (
             <p role="status" className="text-muted-foreground">

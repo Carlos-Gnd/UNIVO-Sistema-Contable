@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ErrorApi, mensajeDeError } from "@/lib/api";
-import { formatearDinero, hoyIso } from "@/lib/formato";
+import { formatearDinero, fechaDeReferencia } from "@/lib/formato";
 import { sucursalesQuery } from "@/modules/contabilidad/partidas/partidas-api";
 import { empresaQuery } from "@/modules/organizacion/empresa/empresa-api";
 import { usePermisos } from "@/modules/organizacion/permisos";
@@ -49,7 +49,7 @@ function errorDeFechas(f: FiltrosComparativo): string | undefined {
 export function PanelComparativo({ empresaId, idPanel }: { empresaId: string; idPanel: string }) {
   const permisos = usePermisos();
   const [filtros, setFiltros] = useState<FiltrosComparativo>(() => {
-    const hoy = hoyIso();
+    const hoy = fechaDeReferencia();
     const a = mesDe(hoy);
     const b = mesAnterior(hoy);
     return {

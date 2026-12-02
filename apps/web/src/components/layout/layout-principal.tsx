@@ -1,10 +1,14 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { useAtajosMenu } from "./atajos";
+import { ChipPeriodo } from "./chip-periodo";
 import { MenuCuenta } from "./cuenta";
+import { SinAcceso } from "./sin-acceso";
+import { NOMBRE_ROL, tienePermiso } from "@/modules/organizacion/permisos/index";
+import { PermisosContext } from "@/modules/organizacion/permisos/contexto";
 import { Encabezado } from "./encabezado";
 import { MenuPrincipal } from "./menu-principal";
-import { gruposVisibles, opcionActiva } from "./opciones-menu";
+import { gruposVisibles, opcionActiva, permisoDeRuta } from "./opciones-menu";
 import { ContextoSucursalActiva, type SucursalActiva } from "./contexto-sucursal";
 import { SelectorEmpresaSucursal } from "./selector-empresa-sucursal";
 import { useTranslation } from "react-i18next";
@@ -31,6 +35,14 @@ export function LayoutPrincipal({ ruta, empresaId, children }: LayoutPrincipalPr
   const cerrarMenu = useCallback(() => setMenuAbierto(false), []);
   useAtajosMenu(menuAbierto, setMenuAbierto);
 
+  const permisos = useContext(PermisosContext);
+  const requerido = empresaId ? permisoDeRuta(ruta, empresaId) : null;
+  const sinAcceso =
+    empresaId !== undefined &&
+    requerido !== null &&
+    permisos?.estado === "listo" &&
+    !tienePermiso(permisos.permisos, requerido);
+
   const { t } = useTranslation("layout");
   const { t: tComun } = useTranslation("comun");
 
@@ -54,7 +66,6 @@ export function LayoutPrincipal({ ruta, empresaId, children }: LayoutPrincipalPr
       <DialogPrimitive.Root open={menuAbierto} onOpenChange={setMenuAbierto} modal={false}>
         <div className="layout-principal flex min-h-screen flex-1 flex-col">
           <Encabezado ubicacion={ubicacion} menuAbierto={menuAbierto}>
-            <MenuCuenta />
             {empresaId && (
               <SelectorEmpresaSucursal
                 empresaId={empresaId}
@@ -63,10 +74,18 @@ export function LayoutPrincipal({ ruta, empresaId, children }: LayoutPrincipalPr
                 onCambiarSucursal={cambiarSucursal}
               />
             )}
+            {empresaId && <ChipPeriodo empresaId={empresaId} />}
+            <MenuCuenta />
           </Encabezado>
           <MenuPrincipal idActiva={activa?.opcion.id} empresaId={empresaId} onNavegar={cerrarMenu} />
-          <main className="pantalla-modulo flex-1">{children}</main>
-          <footer className="app-footer">{tComun("version", { version: __APP_VERSION__ })}</footer>
+          <main className="pantalla-modulo flex-1">
+            {sinAcceso && empresaId ? (
+              <SinAcceso empresaId={empresaId} rol={permisos?.rol ? NOMBRE_ROL[permisos.rol] : null} />
+            ) : (
+              children
+            )}
+          </main>
+          <footer className="app-footer">{tComun("pie", { version: __APP_VERSION__ })}</footer>
         </div>
       </DialogPrimitive.Root>
     </ContextoSucursalActiva.Provider>

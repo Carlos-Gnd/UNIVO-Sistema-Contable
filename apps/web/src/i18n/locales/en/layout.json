@@ -10,7 +10,8 @@
     "cargandoSucursales": "Loading branches…",
     "errorSucursales": "Could not load branches",
     "sinSucursales": "No active branches",
-    "demostracion": "demo"
+    "demostracion": "demo",
+    "contexto": "Active company and branch"
   },
   "menu": {
     "etiqueta": "Main menu",
@@ -95,7 +96,8 @@
     "usuarios": "Users and roles",
     "bitacora": "Audit log",
     "parametros": "Settings",
-    "respaldos": "Backups"
+    "respaldos": "Backups",
+    "indicadores": "Dashboard with charts"
   },
   "cuenta": {
     "etiqueta": "User account",
@@ -107,5 +109,17 @@
       "en": "English"
     },
     "terminarDemo": "End demo"
+  },
+  "periodo": {
+    "abierto": "open",
+    "cerrado": "closed",
+    "sinPeriodo": "no period"
+  },
+  "sinAcceso": {
+    "titulo": "You do not have access to this screen",
+    "conRol": "Your role is {{rol}}.",
+    "sinRol": "Your role does not include this screen.",
+    "pedir": "Ask the company administrator to review your permissions.",
+    "irAlTablero": "Go to the dashboard"
   }
 }

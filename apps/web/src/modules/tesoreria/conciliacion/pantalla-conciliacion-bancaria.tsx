@@ -21,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ErrorApi, mensajeDeError } from "@/lib/api";
-import { formatearDinero, formatearFecha, hoyIso } from "@/lib/formato";
+import { formatearDinero, formatearFecha, fechaDeReferencia } from "@/lib/formato";
 import { usePermiso } from "@/modules/organizacion/permisos";
 import { imprimirDocumento } from "@/modules/reportes/imprimir-documento";
 import { escaparHtml } from "@/modules/reportes/html";
@@ -71,7 +71,7 @@ export function PantallaConciliacionBancaria({ parametros }: { parametros: Param
   const puedeVer = usePermiso("tesoreria.ver");
   const puedeConciliar = usePermiso("tesoreria.conciliar");
   const [cuentaId, setCuentaId] = useState("");
-  const [fechaCorte, setFechaCorte] = useState(hoyIso());
+  const [fechaCorte, setFechaCorte] = useState(fechaDeReferencia());
   const [saldoEstado, setSaldoEstado] = useState("");
   const [conciliacionId, setConciliacionId] = useState("");
   const [archivo, setArchivo] = useState<File | null>(null);

@@ -16,7 +16,6 @@ import {
   FileText,
   HandCoins,
   IdCard,
-  Landmark,
   Inbox,
   LayoutDashboard,
   ListTree,
@@ -101,6 +100,13 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
         sprint: 1,
         permiso: "analitica.ver",
         ruta: enEmpresa("/tablero"),
+      },
+      {
+        id: "indicadores",
+        icono: ChartNoAxesCombined,
+        sprint: 4,
+        permiso: "analitica.ver",
+        ruta: enEmpresa("/indicadores"),
       },
     ],
   },
@@ -190,13 +196,6 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
         sprint: 2,
         permiso: "estados.ver",
         ruta: enEmpresa("/estados"),
-      },
-      {
-        id: "balanceGeneral",
-        icono: Landmark,
-        sprint: 2,
-        permiso: "estados.ver",
-        ruta: enEmpresa("/estados/balance-general"),
       },
       {
         id: "estadosAdicionales",
@@ -509,4 +508,23 @@ export function opcionActiva(
     }
   }
   return mejor;
+}
+
+/**
+ * Permiso que pide la pantalla de la ruta, según su opción del menú (la de ruta más específica), o null si la ruta no
+ * es de ninguna opción. Sirve para mostrar «sin acceso» en vez de una pantalla vacía.
+ */
+export function permisoDeRuta(ruta: string, empresaId: string): CodigoPermiso | null {
+  const actual = sinBarraFinal(ruta);
+  let mejor: { largo: number; permiso: CodigoPermiso } | null = null;
+  for (const grupo of GRUPOS_MENU) {
+    for (const opcion of grupo.opciones) {
+      const href = opcion.ruta?.(empresaId);
+      if (!href) continue;
+      const coincide = actual === href || (!opcion.exacta && actual.startsWith(`${href}/`));
+      if (coincide && (!mejor || href.length > mejor.largo))
+        mejor = { largo: href.length, permiso: opcion.permiso };
+    }
+  }
+  return mejor?.permiso ?? null;
 }

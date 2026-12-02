@@ -1,4 +1,5 @@
 import type {
+  ConsultaPartidas,
   CrearPartida,
   CuentaInfo,
   ErrorLinea,
@@ -93,6 +94,13 @@ export interface UnidadPartidas {
     empresaId: string,
     todasSucursales: boolean,
     sucursales: readonly string[],
+  ): Promise<PartidaVista[]>;
+  /** Lista las partidas de la empresa con los filtros indicados, de las sucursales accesibles. */
+  listar(
+    empresaId: string,
+    todasSucursales: boolean,
+    sucursales: readonly string[],
+    filtro: ConsultaPartidas,
   ): Promise<PartidaVista[]>;
   /** Nombre de la declaración presentada (F-07 o F-14) a la que pertenece la partida, o null si no pertenece a una. */
   declaracionPresentada(empresaId: string, partidaId: string): Promise<string | null>;

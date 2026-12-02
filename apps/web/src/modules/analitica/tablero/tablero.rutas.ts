@@ -6,5 +6,5 @@ const PantallaTablero = lazy(() =>
 );
 
 export default [
-  { patron: "/empresas/:empresaId/tablero", componente: PantallaTablero },
+  { patron: "/empresas/:empresaId/indicadores", componente: PantallaTablero },
 ] satisfies DefinicionRuta[];

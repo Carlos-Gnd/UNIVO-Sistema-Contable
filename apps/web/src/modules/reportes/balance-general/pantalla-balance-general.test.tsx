@@ -174,7 +174,7 @@ describe("pantalla del balance general (S2-T47)", () => {
       "Total pasivos y patrimonioUS$ 10,000.00",
     );
     expect(
-      screen.getByRole("heading", { name: "Estado de situación financiera", level: 1 }),
+      screen.getByRole("heading", { name: "Estado de situación financiera", level: 2 }),
     ).toBeInTheDocument();
   });
 

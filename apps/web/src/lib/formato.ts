@@ -11,6 +11,21 @@ export function formatearFecha(iso: string): string {
   return anio && mes && dia ? `${dia}/${mes}/${anio}` : iso;
 }
 
+let fechaDemostracion: string | null = null;
+
+/** Durante la demostración las pantallas proponen un período con datos (el del caso) en vez del mes en curso. */
+export function configurarFechaDemostracion(fecha: string | null): void {
+  fechaDemostracion = fecha;
+}
+
+/** true mientras la demostración está activa (el usuario entró con una cuenta demo). */
+export const enDemostracion = (): boolean => fechaDemostracion !== null;
+
+/** Fecha con la que las pantallas proponen su período: la de la demostración si está activa, o la de hoy. */
+export function fechaDeReferencia(ahora: Date = new Date()): string {
+  return fechaDemostracion ?? hoyIso(ahora);
+}
+
 /** Fecha de hoy en AAAA-MM-DD según la hora local (no UTC), para los campos de tipo date. */
 export function hoyIso(ahora: Date = new Date()): string {
   const mes = String(ahora.getMonth() + 1).padStart(2, "0");

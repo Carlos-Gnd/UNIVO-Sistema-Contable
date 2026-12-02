@@ -72,7 +72,7 @@ export function PantallaLibroMayor({ parametros }: { parametros: Parametros }) {
   };
 
   return (
-    <Pagina className="max-w-[1200px]">
+    <Pagina className="max-w-[1100px]">
       <EncabezadoPagina titulo={T.titulo} descripcion={T.descripcion}>
         {puedeExportar && d && !libro.isError && <BotonesExportar libro={d} encabezado={encabezado} />}
       </EncabezadoPagina>

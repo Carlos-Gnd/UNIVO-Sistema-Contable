@@ -33,7 +33,7 @@ El servicio se creó como **Blueprint** a partir de [`render.yaml`](../../render
 - En el plan gratuito el servicio se duerme tras 15 minutos sin peticiones y la primera tarda cerca de un minuto. **Antes de una demostración, abrir `/health` unos minutos antes.**
 - Las variables secretas (por ejemplo `DATABASE_URL` cuando la API use la base de datos) se agregan en el panel de Render, nunca en `render.yaml` ni en el repositorio.
 
-## Pendiente cuando la web consuma la API
+## Configuración de la web y la API
 
 - **CORS:** la API debe aceptar el dominio de Vercel, con `app.enableCors({ origin: process.env.WEB_URL })` en `apps/api/src/main.ts` y `WEB_URL` definida en Render.
 - **Rutas de la web:** al agregar el router, `apps/web` necesita un `vercel.json` que reescriba toda ruta a `index.html`; si no, recargar una página como `/partidas` responde 404.

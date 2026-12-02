@@ -30,7 +30,7 @@ export const TEXTOS_PERIODOS = {
   vacio: "Crea el ejercicio del año para generar sus doce períodos y empezar a registrar partidas.",
   vacioSinPermiso: "El administrador debe crear el ejercicio para empezar a registrar partidas.",
   notaCierre:
-    "El cierre del ejercicio completo (HU-34 a HU-36) llega más adelante; aquí se cierra un período a la vez.",
+    "Para cerrar el ejercicio completo (impuesto, partida de cierre y reapertura) usa el asistente de Cierre del ejercicio; aquí se cierra un período a la vez.",
   cerrar: "Cerrar",
   cerrarPeriodo: (mes: string, anio: number) => `Cerrar ${mes} ${anio}`,
   reabrir: "Reabrir",

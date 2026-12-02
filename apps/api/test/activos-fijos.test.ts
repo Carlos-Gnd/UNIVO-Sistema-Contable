@@ -141,8 +141,8 @@ describe("alta de un activo fijo (S3-T127)", () => {
     });
   });
 
-  it("genera la partida de adquisición ya contabilizada: costo al debe del activo y al haber de bancos", async () => {
-    expect(alta.partida?.numero).toBeGreaterThan(0);
+  it("genera la partida de adquisición en borrador: costo al debe del activo y al haber de bancos", async () => {
+    expect(alta.partida?.numero).toBeNull();
     expect(alta.activo.partidaAltaId).toBe(alta.partida?.id);
     expect(await lineasDe(alta.partida!.id)).toEqual([
       { codigo: "120105", debe: "1200.00", haber: "0.00" },
@@ -152,10 +152,16 @@ describe("alta de un activo fijo (S3-T127)", () => {
       alta.partida!.id,
     ]);
     expect(p.rows[0]).toMatchObject({
-      estado: "contabilizada",
+      estado: "borrador",
       origen: "activo_fijo",
       origen_id: alta.activo.id,
     });
+  });
+
+  it("un auxiliar que registra el activo no contabiliza: la partida espera al contador", async () => {
+    const n = await c.query("select numero from partidas where id = $1", [alta.partida!.id]);
+    expect(n.rows[0]?.numero).toBeNull();
+    await c.query("update partidas set estado = 'contabilizada' where id = $1", [alta.partida!.id]);
   });
 
   it("el activo aparece en el balance general como activo no corriente (y el efectivo baja)", async () => {
@@ -328,6 +334,7 @@ describe("las partidas de activo fijo no se anulan ni se editan desde contabilid
       nuevo({ nombre: "Router", costo: "90.00" }),
     );
     partidaId = a.cuerpo.partida!.id;
+    await c.query("update partidas set estado = 'contabilizada' where id = $1", [partidaId]);
   });
 
   it("anularla se rechaza (422) y la partida sigue contabilizada", async () => {

@@ -37,7 +37,9 @@ describe("SupabaseAuthService", () => {
 
   it("devuelve el usuario con su id y correo cuando el token es válido", async () => {
     configurar();
-    getClaims.mockResolvedValue(claims({ sub: "usuario-1", email: "contador@ejemplo.com" }));
+    getClaims.mockResolvedValue(
+      claims({ sub: "usuario-1", aud: "authenticated", email: "contador@ejemplo.com" }),
+    );
 
     await expect(new SupabaseAuthService().verificarToken(TOKEN)).resolves.toEqual({
       id: "usuario-1",
@@ -48,7 +50,7 @@ describe("SupabaseAuthService", () => {
 
   it("crea el cliente una sola vez y sin guardar sesión en el servidor", async () => {
     configurar();
-    getClaims.mockResolvedValue(claims({ sub: "usuario-1" }));
+    getClaims.mockResolvedValue(claims({ sub: "usuario-1", aud: "authenticated" }));
     const servicio = new SupabaseAuthService();
 
     await servicio.verificarToken(TOKEN);
@@ -62,7 +64,7 @@ describe("SupabaseAuthService", () => {
 
   it("omite el correo si el token no trae uno de tipo texto", async () => {
     configurar();
-    getClaims.mockResolvedValue(claims({ sub: "usuario-1", email: 42 }));
+    getClaims.mockResolvedValue(claims({ sub: "usuario-1", aud: "authenticated", email: 42 }));
 
     await expect(new SupabaseAuthService().verificarToken(TOKEN)).resolves.toEqual({ id: "usuario-1" });
   });
@@ -116,5 +118,18 @@ describe("SupabaseAuthService", () => {
     }
     expect(getClaims).not.toHaveBeenCalled();
     expect(cabeceraJwtPlausible(TOKEN)).toBe(true);
+  });
+
+  it("rechaza las sesiones anónimas y los tokens de otra audiencia", async () => {
+    configurar();
+    const servicio = new SupabaseAuthService();
+    getClaims.mockResolvedValueOnce(claims({ sub: "anonimo", aud: "authenticated", is_anonymous: true }));
+    await expect(servicio.verificarToken(TOKEN)).resolves.toBeNull();
+    getClaims.mockResolvedValueOnce(claims({ sub: "servicio", aud: "service_role" }));
+    await expect(servicio.verificarToken(TOKEN)).resolves.toBeNull();
+    getClaims.mockResolvedValueOnce(claims({ sub: "sin-audiencia" }));
+    await expect(servicio.verificarToken(TOKEN)).resolves.toBeNull();
+    getClaims.mockResolvedValueOnce(claims({ sub: "u2", aud: ["authenticated"], email: "a@b.com" }));
+    await expect(servicio.verificarToken(TOKEN)).resolves.toEqual({ id: "u2", email: "a@b.com" });
   });
 });

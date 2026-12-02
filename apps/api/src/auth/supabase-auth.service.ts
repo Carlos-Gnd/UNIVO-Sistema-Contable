@@ -65,6 +65,13 @@ export class SupabaseAuthService {
         return null;
       }
 
+      // Solo cuentas de personas con sesión de usuario: no las anónimas ni tokens de otra audiencia (por ejemplo, el rol de servicio)
+      const audiencia = data.claims.aud;
+      const esDeUsuario = Array.isArray(audiencia)
+        ? audiencia.includes("authenticated")
+        : audiencia === "authenticated";
+      if (data.claims.is_anonymous === true || !esDeUsuario) return null;
+
       const email = data.claims.email;
 
       return typeof email === "string" ? { id, email } : { id };

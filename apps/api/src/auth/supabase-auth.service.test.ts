@@ -1,7 +1,12 @@
 import { ServiceUnavailableException } from "@nestjs/common";
 import { createClient } from "@supabase/supabase-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SupabaseAuthService } from "./supabase-auth.service.js";
+import { SupabaseAuthService, cabeceraJwtPlausible } from "./supabase-auth.service.js";
+
+/** Token con la forma de los de Supabase (ES256 con kid); la firma no se verifica en estas pruebas. */
+const jwt = (cabecera: Record<string, unknown>) =>
+  `${Buffer.from(JSON.stringify(cabecera)).toString("base64url")}.e30.firma`;
+const TOKEN = jwt({ alg: "ES256", kid: "clave-1", typ: "JWT" });
 
 // Supabase se simula: las pruebas no salen a la red ni necesitan credenciales.
 const getClaims = vi.fn();
@@ -24,7 +29,7 @@ describe("SupabaseAuthService", () => {
     vi.stubEnv("SUPABASE_URL", undefined);
     vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", undefined);
 
-    await expect(new SupabaseAuthService().verificarToken("token")).rejects.toBeInstanceOf(
+    await expect(new SupabaseAuthService().verificarToken(TOKEN)).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
     expect(createClient).not.toHaveBeenCalled();
@@ -32,22 +37,24 @@ describe("SupabaseAuthService", () => {
 
   it("devuelve el usuario con su id y correo cuando el token es válido", async () => {
     configurar();
-    getClaims.mockResolvedValue(claims({ sub: "usuario-1", email: "contador@ejemplo.com" }));
+    getClaims.mockResolvedValue(
+      claims({ sub: "usuario-1", aud: "authenticated", email: "contador@ejemplo.com" }),
+    );
 
-    await expect(new SupabaseAuthService().verificarToken("token-valido")).resolves.toEqual({
+    await expect(new SupabaseAuthService().verificarToken(TOKEN)).resolves.toEqual({
       id: "usuario-1",
       email: "contador@ejemplo.com",
     });
-    expect(getClaims).toHaveBeenCalledWith("token-valido");
+    expect(getClaims).toHaveBeenCalledWith(TOKEN);
   });
 
   it("crea el cliente una sola vez y sin guardar sesión en el servidor", async () => {
     configurar();
-    getClaims.mockResolvedValue(claims({ sub: "usuario-1" }));
+    getClaims.mockResolvedValue(claims({ sub: "usuario-1", aud: "authenticated" }));
     const servicio = new SupabaseAuthService();
 
-    await servicio.verificarToken("a");
-    await servicio.verificarToken("b");
+    await servicio.verificarToken(TOKEN);
+    await servicio.verificarToken(TOKEN);
 
     expect(createClient).toHaveBeenCalledTimes(1);
     expect(createClient).toHaveBeenCalledWith("https://proyecto.supabase.co", "sb_publishable_prueba", {
@@ -57,9 +64,9 @@ describe("SupabaseAuthService", () => {
 
   it("omite el correo si el token no trae uno de tipo texto", async () => {
     configurar();
-    getClaims.mockResolvedValue(claims({ sub: "usuario-1", email: 42 }));
+    getClaims.mockResolvedValue(claims({ sub: "usuario-1", aud: "authenticated", email: 42 }));
 
-    await expect(new SupabaseAuthService().verificarToken("t")).resolves.toEqual({ id: "usuario-1" });
+    await expect(new SupabaseAuthService().verificarToken(TOKEN)).resolves.toEqual({ id: "usuario-1" });
   });
 
   it.each([
@@ -73,7 +80,7 @@ describe("SupabaseAuthService", () => {
     configurar();
     getClaims.mockResolvedValue(respuesta);
 
-    await expect(new SupabaseAuthService().verificarToken("t")).resolves.toBeNull();
+    await expect(new SupabaseAuthService().verificarToken(TOKEN)).resolves.toBeNull();
   });
 
   it.each([
@@ -83,7 +90,7 @@ describe("SupabaseAuthService", () => {
     configurar();
     getClaims.mockResolvedValue(respuesta);
 
-    await expect(new SupabaseAuthService().verificarToken("t")).rejects.toBeInstanceOf(
+    await expect(new SupabaseAuthService().verificarToken(TOKEN)).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
   });
@@ -92,8 +99,37 @@ describe("SupabaseAuthService", () => {
     configurar();
     getClaims.mockRejectedValue(new TypeError("fetch failed"));
 
-    await expect(new SupabaseAuthService().verificarToken("t")).rejects.toBeInstanceOf(
+    await expect(new SupabaseAuthService().verificarToken(TOKEN)).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
+  });
+
+  it("descarta sin llamar a Supabase los tokens que no tienen la forma de los del proyecto", async () => {
+    configurar();
+    const servicio = new SupabaseAuthService();
+    for (const token of [
+      "token",
+      "a.b",
+      jwt({ alg: "HS256", kid: "x" }),
+      jwt({ alg: "none", kid: "x" }),
+      jwt({ alg: "ES256" }),
+    ]) {
+      await expect(servicio.verificarToken(token)).resolves.toBeNull();
+    }
+    expect(getClaims).not.toHaveBeenCalled();
+    expect(cabeceraJwtPlausible(TOKEN)).toBe(true);
+  });
+
+  it("rechaza las sesiones anónimas y los tokens de otra audiencia", async () => {
+    configurar();
+    const servicio = new SupabaseAuthService();
+    getClaims.mockResolvedValueOnce(claims({ sub: "anonimo", aud: "authenticated", is_anonymous: true }));
+    await expect(servicio.verificarToken(TOKEN)).resolves.toBeNull();
+    getClaims.mockResolvedValueOnce(claims({ sub: "servicio", aud: "service_role" }));
+    await expect(servicio.verificarToken(TOKEN)).resolves.toBeNull();
+    getClaims.mockResolvedValueOnce(claims({ sub: "sin-audiencia" }));
+    await expect(servicio.verificarToken(TOKEN)).resolves.toBeNull();
+    getClaims.mockResolvedValueOnce(claims({ sub: "u2", aud: ["authenticated"], email: "a@b.com" }));
+    await expect(servicio.verificarToken(TOKEN)).resolves.toEqual({ id: "u2", email: "a@b.com" });
   });
 });

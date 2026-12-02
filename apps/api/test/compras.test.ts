@@ -518,7 +518,7 @@ describe("validaciones", () => {
   });
 
   it("un período cerrado no admite la compra y deja todo como estaba", async () => {
-    await c.query(`update periodos set estado = 'cerrado' where empresa_id = $1 and mes = 12`, [
+    await c.query(`update periodos set estado = 'cerrado' where empresa_id = $1 and mes = 11`, [
       emp.empresaId,
     ]);
     const movimientos = (await c.query(`select count(*)::int n from movimientos_inventario`)).rows[0]
@@ -527,7 +527,7 @@ describe("validaciones", () => {
       "POST",
       "/compras",
       CONTADOR,
-      compra({ numeroDocumento: "V-7", fecha: "2026-12-10" }),
+      compra({ numeroDocumento: "V-7", fecha: "2026-11-10" }),
     );
     expect(r.status).toBe(422);
     expect(r.cuerpo["message"]).toMatch(/cerrado/);

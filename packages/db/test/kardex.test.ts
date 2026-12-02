@@ -79,6 +79,12 @@ describe("movimientos de inventario", () => {
     expect(await mover(p, "entrada", "5", "2026-10-10")).toBeNull();
   });
 
+  it("rechaza una fecha posterior a hoy: un movimiento futuro congelaría el producto", async () => {
+    const p = await producto(esc.empresaId);
+    expect(await mover(p, "entrada", "5", "2099-01-01")).toMatch(/posterior a hoy/);
+    expect(await mover(p, "entrada", "5", "2026-10-01")).toBeNull();
+  });
+
   it("no se modifican ni se borran, ni siquiera vaciando la tabla", async () => {
     const p = await producto(esc.empresaId);
     await mover(p, "entrada", "5", "2026-10-01");

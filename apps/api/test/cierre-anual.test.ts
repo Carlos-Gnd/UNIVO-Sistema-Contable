@@ -265,6 +265,26 @@ describe("cierre anual e ISR (HU-34)", () => {
       cierre.id,
     ]);
     expect(cierreContabilizado.rowCount).toBe(1);
+
+    // Si después de generar la partida de cierre se toca una partida del ejercicio, ya no se puede confirmar
+    // (sin triggers, para fijar la marca de tiempo exacta sin que la base la renueve)
+    const marcar = async (momento: string) => {
+      await c.query("BEGIN");
+      await c.query("SET LOCAL session_replication_role = replica");
+      const r = await c.query<{ id: string }>(
+        `UPDATE partidas SET actualizado_en = ${momento}
+          WHERE id = (SELECT id FROM partidas WHERE empresa_id = $1 AND origen = 'isr_ejercicio'
+                      AND estado = 'contabilizada' LIMIT 1) RETURNING id`,
+        [chero.empresaId],
+      );
+      await c.query("COMMIT");
+      expect(r.rowCount).toBe(1);
+    };
+    await marcar("clock_timestamp() + interval '1 minute'");
+    const obsoleta = await pedir("POST", CONFIRMAR_CIERRE(chero.empresaId), CONTADOR);
+    expect(obsoleta.status, JSON.stringify(obsoleta.cuerpo)).toBe(409);
+    expect(JSON.stringify(obsoleta.cuerpo)).toMatch(/desactualizada/);
+    await marcar("creado_en");
     const cierreConfirmado = await pedir("POST", CONFIRMAR_CIERRE(chero.empresaId), CONTADOR);
     expect(cierreConfirmado.status).toBe(201);
     expect(cierreConfirmado.cuerpo).toMatchObject({

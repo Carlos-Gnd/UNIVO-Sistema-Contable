@@ -46,6 +46,10 @@ export class CasosAbono {
       await exigirCuentaEfectivo(u, empresaId, datos.cuentaPagoId);
 
       const sucursales = await sucursalesVisibles(u, usuarioId, empresaId);
+      await u.bloquearDocumentos(
+        empresaId,
+        datos.aplicaciones.map((a) => a.documentoId),
+      );
       const docs = await u.documentosParaAbono(
         empresaId,
         datos.aplicaciones.map((a) => a.documentoId),

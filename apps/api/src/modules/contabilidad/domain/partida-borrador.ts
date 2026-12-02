@@ -77,6 +77,8 @@ export interface PartidaExistente {
   id: string;
   sucursalId: string;
   estado: EstadoPartida;
+  /** Módulo que generó la partida (manual, activo_fijo, depreciacion...) */
+  origen?: string;
 }
 
 /** Operaciones disponibles dentro de la transacción que guarda un borrador. */
@@ -100,6 +102,8 @@ export interface UnidadPartidas {
     sucursales: readonly string[],
     filtro: ConsultaPartidas,
   ): Promise<PartidaVista[]>;
+  /** Nombre de la declaración presentada (F-07 o F-14) a la que pertenece la partida, o null si no pertenece a una. */
+  declaracionPresentada(empresaId: string, partidaId: string): Promise<string | null>;
   /** Versiones anteriores, de la más reciente a la más antigua. */
   versiones(empresaId: string, partidaId: string): Promise<PartidaVersionVista[]>;
   /** Inserta el borrador con sus líneas y devuelve su id. Lanza ReglaContableError si la base lo rechaza. */

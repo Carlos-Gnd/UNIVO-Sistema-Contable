@@ -178,6 +178,7 @@ export class AdministrarActivos {
           fecha: datos.fechaAdquisicion,
           concepto: `Adquisición de activo fijo ${creado.codigo} · ${creado.nombre}`,
           origenId: activoId,
+          contabilizar: false,
           lineas,
         });
         await unidad.vincularAlta(activoId, partida.id);
@@ -226,6 +227,7 @@ export class AdministrarActivos {
         fecha: datos.fecha,
         concepto: `Baja de activo fijo ${actual.codigo} · ${actual.nombre}`,
         origenId: actual.id,
+        contabilizar: false,
         lineas,
       });
       await unidad.registrarBaja(actual.id, datos.fecha, partida.id);

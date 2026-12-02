@@ -10,7 +10,12 @@ export * from "./generated/prisma/enums";
  */
 export function crearPrisma(connectionString = process.env["DATABASE_URL"]): PrismaClient {
   if (!connectionString) throw new Error("Falta DATABASE_URL");
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  return new PrismaClient({
+    adapter: new PrismaPg({ connectionString }),
+    // Con la base en otra red (Render hacia Supabase) cada consulta tarda decenas de milisegundos: una compra o venta
+    // con varias líneas supera los 5 s por defecto de Prisma y la transacción vence con un error 500.
+    transactionOptions: { maxWait: 10_000, timeout: 60_000 },
+  });
 }
 
 /** Cliente de transacción: el mismo PrismaClient sin los métodos de conexión. */

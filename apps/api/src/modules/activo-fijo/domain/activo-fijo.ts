@@ -88,6 +88,8 @@ export interface DatosPartida {
   origenId: string | null;
   /** Tipo de partida; por omisión, operación (la depreciación es un ajuste) */
   tipo?: "operacion" | "ajuste";
+  /** Si es false la partida queda en borrador para que el contador la contabilice; por omisión se contabiliza */
+  contabilizar?: boolean;
   lineas: LineaPartida[];
 }
 

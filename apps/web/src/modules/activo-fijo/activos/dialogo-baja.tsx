@@ -66,7 +66,7 @@ function Formulario({ empresaId, activo, onCerrar }: DialogoBajaProps & { activo
     setErrores({});
     baja.mutate(r.datos, {
       onSuccess: (resultado) => {
-        toast.success(T.exito(resultado.activo.codigo, resultado.partida.numero));
+        toast.success(T.exito(resultado.activo.codigo));
         onCerrar();
       },
       onError: (error) => error instanceof ErrorApi && setErrores(error.errores),

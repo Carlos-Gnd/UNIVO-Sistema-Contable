@@ -326,6 +326,23 @@ describe("tesorería bancaria", () => {
     expect(prohibida.status).toBe(403);
   });
 
+  it("la conciliación de una cuenta de sucursal no incluye partidas de otras sucursales", async () => {
+    // Una partida de la casa matriz que toca la cuenta contable del banco de la sucursal norte
+    const partida = await crearPartida(c, esc, "2026-10-29", [
+      [cuentaBancoOtra, "999.00", "0"],
+      [cuentaProveedor, "0", "999.00"],
+    ]);
+    await contabilizar(c, partida);
+    const corte = await pedir("POST", "/conciliaciones-bancarias", CONTADOR, {
+      cuentaTesoreriaId: cuentaTesoreriaOtra,
+      fechaCorte: "2026-10-31",
+      saldoEstado: "0.00",
+    });
+    expect(corte.status).toBe(201);
+    expect((corte.cuerpo as unknown as ConciliacionBancariaVista).saldoLibros).toBe("0.00");
+    expect((corte.cuerpo as unknown as ConciliacionBancariaVista).depositosEnTransito).toBe("0.00");
+  });
+
   it("previsualiza errores y coincidencias del CSV, importa una sola vez y marca el movimiento", async () => {
     const creada = await crearMovimiento("remesa", "CSV-75", "75.00", "2026-10-20");
     expect(creada.status).toBe(201);

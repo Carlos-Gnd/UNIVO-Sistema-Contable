@@ -125,13 +125,33 @@ class UnidadPrisma implements UnidadPartidas {
       WHERE c.empresa_id = ${empresaId}::uuid AND c.id = ANY(${[...ids]}::uuid[])`;
   }
 
+  async declaracionPresentada(empresaId: string, partidaId: string): Promise<string | null> {
+    const [fila] = await this.tx.$queryRaw<{ declaracion: string }[]>`
+      SELECT 'F-07' AS declaracion FROM liquidaciones_iva
+       WHERE empresa_id = ${empresaId}::uuid AND partida_id = ${partidaId}::uuid AND presentada_en IS NOT NULL
+      UNION ALL
+      SELECT 'F-14' FROM pagos_a_cuenta
+       WHERE empresa_id = ${empresaId}::uuid AND partida_id = ${partidaId}::uuid AND presentada_en IS NOT NULL
+      UNION ALL
+      SELECT 'planilla ISSS o AFP' FROM partidas p
+       WHERE p.id = ${partidaId}::uuid AND p.empresa_id = ${empresaId}::uuid AND p.origen = 'planilla'
+         AND EXISTS (SELECT 1 FROM planillas_presentaciones pp
+                      WHERE pp.empresa_id = p.empresa_id AND pp.periodo = date_trunc('month', p.fecha)::date)
+      LIMIT 1`;
+    return fila?.declaracion ?? null;
+  }
+
   async bloquear(empresaId: string, partidaId: string): Promise<PartidaExistente | null> {
-    const [fila] = await this.tx.$queryRaw<{ id: string; sucursal_id: string; estado: EstadoPartida }[]>`
-      SELECT id::text, sucursal_id::text, estado::text
+    const [fila] = await this.tx.$queryRaw<
+      { id: string; sucursal_id: string; estado: EstadoPartida; origen: string }[]
+    >`
+      SELECT id::text, sucursal_id::text, estado::text, origen
       FROM partidas
       WHERE id = ${partidaId}::uuid AND empresa_id = ${empresaId}::uuid
       FOR UPDATE`;
-    return fila ? { id: fila.id, sucursalId: fila.sucursal_id, estado: fila.estado } : null;
+    return fila
+      ? { id: fila.id, sucursalId: fila.sucursal_id, estado: fila.estado, origen: fila.origen }
+      : null;
   }
 
   crear(empresaId: string, d: CrearPartida, origen: OrigenPartida = "manual"): Promise<string> {

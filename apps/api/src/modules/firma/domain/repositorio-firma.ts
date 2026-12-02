@@ -45,6 +45,8 @@ export interface UnidadFirma {
   empresa(empresaId: string): Promise<{ nombre: string; nombreComercial: string | null; nit: string }>;
   usuario(usuarioId: string): Promise<{ nombre: string; correo: string }>;
   guardar(datos: DatosEstadoFirmado): Promise<void>;
+  /** true si el usuario ve todas las sucursales de la empresa (administrador y contador); los estados firmados son de toda la empresa. */
+  veTodasLasSucursales(usuarioId: string, empresaId: string): Promise<boolean>;
   lista(empresaId: string): Promise<EstadoFirmadoGuardado[]>;
   porId(empresaId: string, id: string): Promise<EstadoFirmadoGuardado | null>;
   porCodigo(codigo: string): Promise<EstadoFirmadoGuardado | null>;

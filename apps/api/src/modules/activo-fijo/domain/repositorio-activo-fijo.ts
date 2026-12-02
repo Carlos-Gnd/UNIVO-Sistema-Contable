@@ -24,7 +24,7 @@ export interface UnidadActivoFijo {
   cuentasPorId(empresaId: string, ids: readonly string[]): Promise<CuentaCatalogo[]>;
   /** Crea el activo (la base le asigna el código AF-NNNN) y devuelve su id. */
   insertar(empresaId: string, usuarioId: string, datos: DatosNuevoActivo): Promise<string>;
-  /** Registra y contabiliza una partida de este módulo. Lanza ReglaContableError si la base la rechaza. */
+  /** Registra una partida de este módulo y, salvo que se indique lo contrario, la contabiliza. Lanza ReglaContableError si la base la rechaza. */
   contabilizarPartida(empresaId: string, partida: DatosPartida): Promise<PartidaGenerada>;
   /** Activos en estado «activo» de las sucursales indicadas (null = todas), retenidos hasta el fin de la transacción. */
   activosDepreciables(empresaId: string, sucursales: readonly string[] | null): Promise<ActivoFijoVista[]>;

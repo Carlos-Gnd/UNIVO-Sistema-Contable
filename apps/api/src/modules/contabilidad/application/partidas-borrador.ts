@@ -1,4 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { ReglaContableError } from "../domain/contabilizacion.js";
 import {
   validarPartida,
   type ConsultaPartidas,
@@ -66,6 +67,18 @@ async function leerGuardada(unidad: UnidadPartidas, empresaId: string, id: strin
   return partida;
 }
 
+/** Tipos que solo genera el sistema: el cierre y la reapertura del ejercicio y la reversión de una anulación. */
+const TIPOS_RESERVADOS = ["cierre", "reapertura", "reversion"] as const;
+
+/** Una partida manual no puede llevar un tipo reservado: quedaría fuera de balanzas, estados y declaraciones. */
+function exigirTipoManual(datos: CrearPartida): void {
+  if ((TIPOS_RESERVADOS as readonly string[]).includes(datos.tipo)) {
+    throw new ReglaContableError(
+      `El tipo «${datos.tipo}» lo genera el sistema (cierre del ejercicio o anulación): una partida manual es de operación, ajuste o apertura.`,
+    );
+  }
+}
+
 const SIN_PERMISO_REGISTRAR = "Su rol no permite registrar partidas en esta empresa.";
 
 /**
@@ -117,6 +130,7 @@ export class PartidasBorrador {
         SIN_PERMISO_REGISTRAR,
       );
       if (!puedeUsarSucursal(acceso, datos.sucursalId)) throw new SucursalNoAutorizadaError();
+      if (origen === "manual") exigirTipoManual(datos);
       await validarLineas(unidad, empresaId, datos);
       const id = await unidad.crear(empresaId, datos, origen);
       return leerGuardada(unidad, empresaId, id);
@@ -141,7 +155,14 @@ export class PartidasBorrador {
       // Una partida de una sucursal que no ve se trata como inexistente, igual que la de otra empresa
       if (!actual || !puedeUsarSucursal(acceso, actual.sucursalId)) throw new PartidaNoEncontradaError();
       if (actual.estado !== "borrador") throw new NoEsBorradorError(actual.estado);
+      // La partida de un activo fijo o de su depreciación nace del registro del activo: editarla la desviaría de él
+      if (actual.origen === "activo_fijo" || actual.origen === "depreciacion") {
+        throw new ReglaContableError(
+          "La partida proviene de activos fijos y no se edita desde contabilidad: se contabiliza tal como está o se corrige el activo.",
+        );
+      }
       if (!puedeUsarSucursal(acceso, datos.sucursalId)) throw new SucursalNoAutorizadaError();
+      exigirTipoManual(datos);
       await validarLineas(unidad, empresaId, datos);
       await unidad.reemplazar(partidaId, datos);
       return leerGuardada(unidad, empresaId, partidaId);
@@ -166,6 +187,12 @@ export class PartidasBorrador {
       if (!actual || !puedeUsarSucursal(acceso, actual.sucursalId)) throw new PartidaNoEncontradaError();
       if (actual.estado !== "contabilizada") throw new NoEsPartidaContabilizadaError(actual.estado);
       if (!puedeUsarSucursal(acceso, datos.sucursalId)) throw new SucursalNoAutorizadaError();
+      const declaracion = await unidad.declaracionPresentada(empresaId, partidaId);
+      if (declaracion) {
+        throw new ReglaContableError(
+          `La partida respalda una declaración ya presentada (${declaracion}) y no se edita: las cifras presentadas no deben cambiar.`,
+        );
+      }
       await validarLineasBalanceadas(unidad, empresaId, datos);
       await unidad.reemplazar(partidaId, datos);
       return leerGuardada(unidad, empresaId, partidaId);

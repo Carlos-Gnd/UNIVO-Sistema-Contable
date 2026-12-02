@@ -912,6 +912,22 @@ class UnidadPrismaCierreAnual implements UnidadCierreAnual {
         "El período de diciembre no está disponible para finalizar el cierre.",
       );
     }
+    // La partida de cierre se calculó con los saldos de ese momento: si después se contabilizó, editó o anuló algo
+    // del ejercicio, ya no coincide con los saldos vigentes (ni con el ISR y la reserva que provisionó)
+    const [obsoleta] = await this.tx.$queryRaw<{ n: number }[]>`
+      SELECT count(*)::int AS n
+        FROM partidas p, partidas c
+       WHERE c.id = ${cierre.id}::uuid
+         AND p.empresa_id = ${empresaId}::uuid
+         AND p.fecha BETWEEN ${fechaTexto(ejercicio.fechaInicio)}::date AND ${fechaTexto(ejercicio.fechaFin)}::date
+         AND p.estado IN ('contabilizada', 'anulada')
+         AND p.origen <> 'cierre_anual'
+         AND p.actualizado_en > c.creado_en`;
+    if ((obsoleta?.n ?? 0) > 0) {
+      throw new ConflictoCierreAnualError(
+        "La partida de cierre quedó desactualizada: después de generarla se contabilizó, editó o anuló una partida del ejercicio. Anúlala y vuelve a generarla.",
+      );
+    }
     const idsPeriodo = ejercicio.periodos.map((periodo) => periodo.id);
     const borradores = await this.tx.partida.count({
       where: {

@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import type { RolDemo } from "@contable/shared";
 import type { UsuarioSesion } from "./usuario";
 
 export type EstadoSesion = "cargando" | "activa" | "sinSesion";
@@ -8,6 +9,8 @@ export interface ValorSesion {
   /** Usuario con sesión; null mientras carga o sin sesión */
   usuario: UsuarioSesion | null;
   iniciarSesion(correo: string, contrasena: string): Promise<void>;
+  /** Entra a la empresa de demostración con el rol indicado, sin credenciales propias */
+  iniciarDemo(rol: RolDemo): Promise<void>;
   /** Cierra la sesión, vacía los datos en caché y vuelve al inicio */
   cerrarSesion(): Promise<void>;
   /** Envía el correo con el enlace para crear una contraseña nueva */

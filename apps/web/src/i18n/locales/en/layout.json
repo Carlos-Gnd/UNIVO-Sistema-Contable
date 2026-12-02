@@ -107,7 +107,8 @@
     "idiomas": {
       "es": "Español",
       "en": "English"
-    }
+    },
+    "terminarDemo": "End demo"
   },
   "periodo": {
     "abierto": "open",

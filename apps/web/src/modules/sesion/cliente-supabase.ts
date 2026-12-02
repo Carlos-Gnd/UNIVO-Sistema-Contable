@@ -10,6 +10,8 @@ export interface AuthCliente {
     data: { subscription: { unsubscribe(): void } };
   };
   signInWithPassword(credenciales: { email: string; password: string }): Promise<{ error: AuthError | null }>;
+  /** Canjea el token de un solo uso del acceso de demostración por una sesión */
+  verifyOtp(datos: { token_hash: string; type: "magiclink" }): Promise<{ error: AuthError | null }>;
   signOut(): Promise<{ error: AuthError | null }>;
   resetPasswordForEmail(
     correo: string,

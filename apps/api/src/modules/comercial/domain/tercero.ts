@@ -103,6 +103,11 @@ export interface UnidadComercial {
   nota(empresaId: string, notaId: string): Promise<NotaComercialVista>;
 
   // Abonos de cuentas por cobrar y por pagar (HU-62)
+  /**
+   * Bloquea los documentos (en orden de id) hasta el fin de la transacción: abonos y notas sobre el mismo documento se
+   * ejecutan uno tras otro y cada uno ve el saldo que dejó el anterior.
+   */
+  bloquearDocumentos(empresaId: string, ids: readonly string[]): Promise<void>;
   documentosParaAbono(empresaId: string, ids: readonly string[]): Promise<DocumentoParaAbono[]>;
   crearAbono(datos: DatosAbonoGuardar): Promise<void>;
   abonos(empresaId: string, filtro: FiltroAbonos): Promise<AbonoResumen[]>;

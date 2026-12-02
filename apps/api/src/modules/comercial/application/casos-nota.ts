@@ -55,6 +55,7 @@ export async function registrarNotaEn(
   empresaId: string,
   datos: CrearNota,
 ): Promise<NotaComercialVista> {
+  await u.bloquearDocumentos(empresaId, [datos.documentoId]);
   const doc = await u.documentoParaNota(empresaId, datos.documentoId);
   await exigirSucursal(u.inventario, usuarioId, empresaId, doc.sucursalId);
   if (doc.estadoPartida === "anulada") {

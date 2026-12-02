@@ -754,6 +754,14 @@ export class UnidadComercialPrisma extends UnidadTerceros implements UnidadComer
     }));
   }
 
+  async bloquearDocumentos(empresaId: string, ids: readonly string[]): Promise<void> {
+    // Sentencia aparte de la lectura del saldo: así la lectura toma su instantánea después de obtener el bloqueo.
+    await this.tx.$queryRaw`
+      SELECT d.id FROM documentos_comerciales d
+      WHERE d.empresa_id = ${empresaId}::uuid AND d.id = ANY(${[...new Set(ids)]}::uuid[])
+      ORDER BY d.id FOR UPDATE`;
+  }
+
   async documentosParaAbono(empresaId: string, ids: readonly string[]): Promise<DocumentoParaAbono[]> {
     const filas = await this.tx.$queryRaw<
       {

@@ -15,6 +15,11 @@ export interface ErrorFilaCsv {
 
 export class ArchivoEstadoCuentaInvalidoError extends Error {}
 
+const excesoDeFilas = () => new ArchivoEstadoCuentaInvalidoError("El CSV no puede superar 5,000 filas.");
+
+/** Filas de datos admitidas; el encabezado no cuenta. */
+const MAXIMO_FILAS = 5000;
+
 function separarCsv(texto: string, separador: string): string[][] {
   const filas: string[][] = [];
   let fila: string[] = [];
@@ -36,6 +41,8 @@ function separarCsv(texto: string, separador: string): string[][] {
       if (caracter === "\r" && texto[i + 1] === "\n") i += 1;
       fila.push(campo);
       filas.push(fila);
+      // Se corta al pasar el tope: no se materializan millones de filas de un archivo de saltos de línea
+      if (filas.length > MAXIMO_FILAS + 1) throw excesoDeFilas();
       fila = [];
       campo = "";
     } else {
@@ -86,8 +93,7 @@ export function parsearEstadoCuentaCsv(buffer: Buffer): {
       "El CSV debe incluir las columnas fecha, referencia, descripcion y monto.",
     );
   }
-  if (matriz.length > 5000)
-    throw new ArchivoEstadoCuentaInvalidoError("El CSV no puede superar 5,000 filas.");
+  if (matriz.length > MAXIMO_FILAS) throw excesoDeFilas();
 
   const filas: FilaCsvEstadoCuenta[] = [];
   const errores: ErrorFilaCsv[] = [];

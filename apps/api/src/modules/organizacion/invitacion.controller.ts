@@ -1,5 +1,5 @@
-import { Body, Controller, Param, ParseUUIDPipe, Post } from "@nestjs/common";
-import { invitarUsuarioSchema } from "@contable/shared";
+import { Body, Controller, ForbiddenException, Param, ParseUUIDPipe, Post } from "@nestjs/common";
+import { esCorreoDemo, invitarUsuarioSchema } from "@contable/shared";
 import { UsuarioActual, type Usuario } from "../../compartido/usuario-actual.js";
 import { validar } from "../../compartido/validacion.js";
 import { InvitacionService } from "./invitacion.service.js";
@@ -16,6 +16,10 @@ export class InvitacionController {
     @UsuarioActual() usuario: Usuario,
     @Body() cuerpo: unknown,
   ): Promise<{ mensaje: string }> {
+    // Las cuentas de la demostración no envían invitaciones: cada una manda un correo real desde Supabase
+    if (esCorreoDemo(usuario.email ?? "")) {
+      throw new ForbiddenException("Las cuentas de demostración no pueden invitar usuarios.");
+    }
     const datos = validar(invitarUsuarioSchema, cuerpo);
     return this.invitacionService.invitar(empresaId, usuario.id, datos);
   }

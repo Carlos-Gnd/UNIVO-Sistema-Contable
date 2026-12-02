@@ -10,7 +10,6 @@ export const TEXTOS_FIN_DEMO = {
       "Escríbenos con el nombre de tu empresa, su NIT y el rol que necesitas (administrador, contador, auxiliar o solo consulta). Te responderemos con el acceso.",
     boton: "Escribir al correo de contacto",
     asunto: "Solicitud de credenciales EQUUS",
-    sinCorreo: "El correo de contacto se publicará aquí.",
   },
   plan: {
     titulo: "Plan para usar el sistema",

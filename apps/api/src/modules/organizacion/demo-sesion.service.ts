@@ -1,11 +1,6 @@
 import { Injectable, Logger, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import {
-  CORREOS_DEMO,
-  NIT_EMPRESA_DEMOSTRACION,
-  type RolDemo,
-  type SesionDemo,
-} from "@contable/shared";
+import { CORREOS_DEMO, NIT_EMPRESA_DEMOSTRACION, type RolDemo, type SesionDemo } from "@contable/shared";
 import { BaseDatos } from "../../compartido/base-datos.js";
 
 /**

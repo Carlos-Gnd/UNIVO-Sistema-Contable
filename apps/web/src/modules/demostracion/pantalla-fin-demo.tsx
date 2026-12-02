@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TEXTOS_FIN_DEMO as T } from "./textos";
 
-/** Correo al que se solicitan credenciales; se define en VITE_CORREO_CONTACTO. */
-const correoContacto = () => (import.meta.env.VITE_CORREO_CONTACTO as string | undefined)?.trim() || null;
+/** Correo de contacto de la demostración (del dominio del sistema); se puede cambiar con VITE_CORREO_CONTACTO. */
+export const CORREO_CONTACTO_DEMO = "contacto@equus.test";
+const correoContacto = () =>
+  (import.meta.env.VITE_CORREO_CONTACTO as string | undefined)?.trim() || CORREO_CONTACTO_DEMO;
 
 /** Cierre de la demostración (pública): contacto para pedir credenciales y plan para usar el sistema. */
 export function PantallaFinDemo() {
@@ -29,19 +31,15 @@ export function PantallaFinDemo() {
       <Card className="grid gap-3 p-6">
         <h2 className="text-lg font-semibold">{T.contacto.titulo}</h2>
         <p className="text-sm text-muted-foreground">{T.contacto.descripcion}</p>
-        {correo ? (
-          <div>
-            <Button asChild>
-              <a href={`mailto:${correo}?subject=${encodeURIComponent(T.contacto.asunto)}`}>
-                <Mail aria-hidden="true" />
-                {T.contacto.boton}
-              </a>
-            </Button>
-            <p className="mt-2 text-sm font-semibold">{correo}</p>
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">{T.contacto.sinCorreo}</p>
-        )}
+        <div>
+          <Button asChild>
+            <a href={`mailto:${correo}?subject=${encodeURIComponent(T.contacto.asunto)}`}>
+              <Mail aria-hidden="true" />
+              {T.contacto.boton}
+            </a>
+          </Button>
+          <p className="mt-2 text-sm font-semibold">{correo}</p>
+        </div>
       </Card>
 
       <Card className="grid gap-4 p-6">

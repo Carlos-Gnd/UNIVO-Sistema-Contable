@@ -6,7 +6,9 @@ import { DemoSesionService } from "./demo-sesion.service.js";
 function crear(generarEnlace: ReturnType<typeof vi.fn>, empresa: { id: string } | null = { id: "e1" }) {
   const baseDatos = { prisma: { empresa: { findFirst: vi.fn().mockResolvedValue(empresa) } } };
   const servicio = new DemoSesionService(baseDatos as never);
-  (servicio as unknown as { cliente: unknown }).cliente = { auth: { admin: { generateLink: generarEnlace } } };
+  (servicio as unknown as { cliente: unknown }).cliente = {
+    auth: { admin: { generateLink: generarEnlace } },
+  };
   return { servicio, baseDatos };
 }
 

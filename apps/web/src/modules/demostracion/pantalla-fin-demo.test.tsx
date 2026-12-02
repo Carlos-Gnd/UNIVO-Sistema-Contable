@@ -8,12 +8,12 @@ afterEach(() => {
 });
 
 describe("PantallaFinDemo", () => {
-  it("muestra el plan de uso en siete pasos y el aviso mientras no haya correo de contacto", () => {
+  it("muestra el plan de uso en siete pasos y el correo de contacto de la demostración", () => {
     vi.stubEnv("VITE_CORREO_CONTACTO", "");
     render(<PantallaFinDemo />);
     expect(screen.getByRole("heading", { name: "Plan para usar el sistema" })).toBeInTheDocument();
     expect(screen.getAllByRole("listitem")).toHaveLength(7);
-    expect(screen.getByText("El correo de contacto se publicará aquí.")).toBeInTheDocument();
+    expect(screen.getByText("contacto@equus.test")).toBeInTheDocument();
   });
 
   it("con correo de contacto ofrece escribirle para solicitar credenciales", () => {

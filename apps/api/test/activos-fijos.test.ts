@@ -158,6 +158,25 @@ describe("alta de un activo fijo (S3-T127)", () => {
     });
   });
 
+  it("la partida en borrador del activo no se edita por la vía genérica (422)", async () => {
+    const lineas = [
+      { cuentaId: carga.cuentas["120105"], debe: "9999.00", haber: "0" },
+      { cuentaId: carga.cuentas["11010301"], debe: "0", haber: "9999.00" },
+    ];
+    const r = await llamar<{ mensaje?: string }>("PUT", `/partidas/${alta.partida!.id}`, {
+      sucursalId: carga.sucursalId,
+      fecha: "2026-11-05",
+      tipo: "operacion",
+      concepto: "Cambio de costo",
+      lineas,
+    });
+    expect(r.status).toBe(422);
+    expect(await lineasDe(alta.partida!.id)).toEqual([
+      { codigo: "120105", debe: "1200.00", haber: "0.00" },
+      { codigo: "11010301", debe: "0.00", haber: "1200.00" },
+    ]);
+  });
+
   it("un auxiliar que registra el activo no contabiliza: la partida espera al contador", async () => {
     const n = await c.query("select numero from partidas where id = $1", [alta.partida!.id]);
     expect(n.rows[0]?.numero).toBeNull();

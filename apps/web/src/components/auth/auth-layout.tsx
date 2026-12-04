@@ -71,6 +71,19 @@ function Escrito({ texto, n, cursor }: { texto: string; n: number; cursor: boole
   );
 }
 
+/** Tamaño del logotipo del panel: como siempre en pantallas medianas y algo mayor donde sobra espacio. */
+function useEscalas() {
+  const [ancho, setAncho] = useState(() => (typeof window === "undefined" ? 0 : window.innerWidth));
+  useEffect(() => {
+    const alCambiar = () => setAncho(window.innerWidth);
+    window.addEventListener("resize", alCambiar);
+    return () => window.removeEventListener("resize", alCambiar);
+  }, []);
+  if (ancho >= 1800) return { caballo: 1, nombre: 1.2 };
+  if (ancho >= 1500) return { caballo: 0.82, nombre: 1.02 };
+  return { caballo: 0.62, nombre: 0.94 };
+}
+
 function AuthLayout({ branding, children }: AuthLayoutProps) {
   const { t } = useTranslation();
   const version = t("version", { version: __APP_VERSION__ });
@@ -84,6 +97,7 @@ function AuthLayout({ branding, children }: AuthLayoutProps) {
   }, []);
   const { n, cursor } = useMaquina([branding.tagline, branding.supportingText], 4100, [46, 14], animar);
   const quieto = animar ? "" : "eq-quieto";
+  const escala = useEscalas();
 
   return (
     <main className="grid flex-1 p-0! lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -91,22 +105,25 @@ function AuthLayout({ branding, children }: AuthLayoutProps) {
         <span aria-hidden />
 
         {/* El logotipo completo aparece; el nombre se desvanece y el titular se escribe en su lugar, junto al caballo. */}
-        <div className="max-w-[472px]">
+        <div className="max-w-[472px] min-[1500px]:max-w-[560px] min-[1800px]:max-w-[650px]">
           <div className="flex items-center gap-7">
-            <LogoAnimado parte="caballo" escala={0.62} className={quieto} />
+            <LogoAnimado parte="caballo" escala={escala.caballo} className={quieto} />
             <div className="relative min-w-0 flex-1">
               <p
                 aria-label={branding.tagline}
-                className="text-[34px] leading-[1.12] font-light tracking-tight xl:text-[38px]"
+                className="text-[34px] min-[1360px]:text-[37px] min-[1500px]:text-[clamp(39px,calc(5.48vw_-_43px),52px)] min-[1800px]:text-[clamp(46px,calc(5.1vw_-_46px),52px)] leading-[1.12] font-light tracking-tight text-balance"
               >
                 <Escrito texto={branding.tagline} n={n[0] ?? 0} cursor={cursor === 0} />
               </p>
               <div className={`eq-sale ${quieto} absolute inset-0 flex items-center`}>
-                <LogoAnimado parte="nombre" escala={0.94} className={quieto} />
+                <LogoAnimado parte="nombre" escala={escala.nombre} className={quieto} />
               </div>
             </div>
           </div>
-          <p aria-label={branding.supportingText} className="mt-9 text-lg text-muted-foreground">
+          <p
+            aria-label={branding.supportingText}
+            className="mt-9 text-[clamp(18px,1.35vw,24px)] text-muted-foreground"
+          >
             <Escrito texto={branding.supportingText} n={n[1] ?? 0} cursor={cursor === 1} />
           </p>
         </div>

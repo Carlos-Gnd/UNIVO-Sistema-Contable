@@ -1,6 +1,6 @@
 // Entrada propia de la presentación pública (/sistema): solo React y la landing, sin el resto de la aplicación,
 // para que abra rápido. Dentro del sistema, la misma pantalla sigue disponible como ruta pública.
-import "@fontsource-variable/nunito";
+import "@fontsource-variable/geist";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { PantallaLanding } from "./modules/landing/pantalla-landing";

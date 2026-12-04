@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Eye, EyeOff, LoaderCircle } from "lucide-react";
+import { ArrowUpRight, Eye, EyeOff, LoaderCircle, Users } from "lucide-react";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { mensajeDeAcceso } from "@/components/auth/error-acceso";
 import { validateEmail } from "@/components/auth/email-validation";
@@ -32,6 +32,8 @@ export type LoginScreenLabels = {
   submit: string;
   submitting: string;
   submitError: string;
+  /** Texto del separador entre el acceso con cuenta y las otras formas de entrar */
+  or?: string;
   /** Texto del enlace a la presentación pública del sistema */
   about?: string;
   /** Si se define, el login ofrece entrar a la demostración con un rol */
@@ -191,25 +193,37 @@ function LoginScreen({
             </Button>
           </form>
 
-          {labels.about && (
-            <a
-              href="/sistema"
-              className="block text-center text-base text-muted-foreground underline decoration-input underline-offset-4 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-              {labels.about}
-            </a>
-          )}
+          {(labels.demo && onDemo) || labels.about ? (
+            <div className="space-y-5">
+              <div aria-hidden className="flex items-center gap-4 text-sm text-muted-foreground">
+                <span className="h-px flex-1 bg-border" />
+                {labels.or && <span>{labels.or}</span>}
+                <span className="h-px flex-1 bg-border" />
+              </div>
 
-          {labels.demo && onDemo && (
-            <Button
-              className={BOTON_ACCESO}
-              onClick={() => setDemoAbierto(true)}
-              type="button"
-              variant="outline"
-            >
-              {labels.demo.open}
-            </Button>
-          )}
+              {labels.demo && onDemo && (
+                <Button
+                  className="h-12 w-full gap-2.5 rounded-full text-[15px] font-medium"
+                  onClick={() => setDemoAbierto(true)}
+                  type="button"
+                  variant="outline"
+                >
+                  <Users aria-hidden className="size-4" />
+                  {labels.demo.open}
+                </Button>
+              )}
+
+              {labels.about && (
+                <a
+                  href="/sistema"
+                  className="flex items-center justify-center gap-1.5 text-[15px] text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  {labels.about}
+                  <ArrowUpRight aria-hidden className="size-4" />
+                </a>
+              )}
+            </div>
+          ) : null}
         </div>
       )}
     </AuthLayout>

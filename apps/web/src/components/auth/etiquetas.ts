@@ -43,6 +43,7 @@ export function useEtiquetasLogin(): LoginScreenLabels {
     submit: t("login.enviar"),
     submitting: t("login.enviando"),
     submitError: t("login.error"),
+    or: t("login.o"),
     about: t("login.conocer"),
     demo: {
       open: t("demo.abrir"),

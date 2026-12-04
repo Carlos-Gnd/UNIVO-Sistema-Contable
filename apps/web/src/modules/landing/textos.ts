@@ -27,19 +27,27 @@ export interface Textos {
     modulos: string;
     entrar: string;
     secciones: string;
+    abrir: string;
+    cerrar: string;
   };
   hero: {
     titulo: string;
+    lineas: string[];
+    esloganLineas: string[];
+    esloganTexto: string;
+    salvador: { titulo: string; lineas: string[]; texto: string };
     descripcion: string;
     demo: string;
     mes: string;
     nota: string;
-    panel: { titulo: string; periodo: string; filas: [string, number][]; cuadra: string };
+    eslogan: string;
+    entrar: string;
   };
   actividad: string[];
   mes: { titulo: string; descripcion: string; pasos: PasoMes[] };
   porque: {
     titulo: string;
+    descripcion: string;
     ceroErrores: {
       titulo: string;
       texto: string;
@@ -77,7 +85,15 @@ export interface Textos {
       firmado: string;
     };
   };
-  modulos: { titulo: string; lista: string[] };
+  modulos: {
+    titulo: string;
+    lista: string[];
+    anterior: string;
+    siguiente: string;
+    pausar: string;
+    reanudar: string;
+    saltar: string;
+  };
   confianza: {
     titulo: string;
     hechos: [string, string][];
@@ -116,25 +132,26 @@ export const ES: Textos = {
     modulos: "Módulos",
     entrar: "Iniciar sesión",
     secciones: "Secciones",
+    abrir: "Abrir el menú",
+    cerrar: "Cerrar el menú",
   },
   hero: {
-    titulo: "La contabilidad que no se equivoca.",
+    titulo: "Tu contabilidad, clara y al centavo.",
+    lineas: ["Contabilidad", "clara y", "al centavo"],
+    esloganLineas: ["Tu mejor", "movimiento", "contable"],
+    esloganTexto: "Del primer registro al estado firmado, sin salir del sistema.",
+    salvador: {
+      titulo: "Hecho para El Salvador.",
+      lineas: ["Hecho", "para El", "Salvador"],
+      texto: "IVA F-07, ISSS, AFP, renta y factura electrónica ya resueltos.",
+    },
     descripcion:
-      "Partidas, IVA, planilla, facturación electrónica y estados financieros firmados, en dólares y al centavo. Para una o varias empresas y sucursales.",
+      "Partidas, IVA, planilla, facturación electrónica y estados firmados, en dólares y al centavo.",
     demo: "Iniciar usuarios demo",
     mes: "Ver un mes completo",
     nota: "Caso real de CheroPhonex. Sin contraseñas.",
-    panel: {
-      titulo: "Estado de resultados",
-      periodo: "CheroPhonex, octubre 2026",
-      filas: [
-        ["Ventas netas", 46051.2],
-        ["Costo de ventas", -34112],
-        ["Utilidad bruta", 11939.2],
-        ["Utilidad del ejercicio", 7594.99],
-      ],
-      cuadra: "Balanza cuadrada",
-    },
+    eslogan: "Tu mejor movimiento contable",
+    entrar: "Iniciar sesión",
   },
   actividad: [
     "Partida n.º 3 contabilizada",
@@ -226,6 +243,8 @@ export const ES: Textos = {
   },
   porque: {
     titulo: "Por qué usarlo",
+    descripcion:
+      "Las reglas contables viven en la base de datos, no en la memoria de nadie. Esto es lo que cambia.",
     ceroErrores: {
       titulo: "Cero errores contables",
       texto:
@@ -314,6 +333,11 @@ export const ES: Textos = {
   },
   modulos: {
     titulo: "Todo lo que la contabilidad necesita",
+    anterior: "Área anterior",
+    siguiente: "Área siguiente",
+    pausar: "Pausar la animación del fondo",
+    reanudar: "Reanudar la animación del fondo",
+    saltar: "Saltar esta sección",
     lista: [
       "Contabilidad",
       "Libros y reportes",
@@ -353,7 +377,7 @@ export const ES: Textos = {
     equipoTitulo: "El equipo",
     equipo: [
       ["Carlos Alberto Granados Amaya", "Carlos-Gnd", "Scrum Master y base de datos"],
-      ["René Francisco Pacheco Araniva", "ReneAraniva", "Producto y frontend"],
+      ["René Francisco Pacheco Araniva", "ReneAraniva", "Product Owner y frontend"],
       ["Lenin Alejandro Hernández Coreas", "leninalejan", "Backend"],
       ["Bremond Antony Hernández Coreas", "bremondhernandez7", "Frontend"],
       ["Nelson René Rodríguez Quintanilla", "NelsonDev10", "Frontend"],
@@ -375,25 +399,26 @@ export const EN: Textos = {
     modulos: "Modules",
     entrar: "Sign in",
     secciones: "Sections",
+    abrir: "Open the menu",
+    cerrar: "Close the menu",
   },
   hero: {
-    titulo: "Accounting that doesn't get it wrong.",
+    titulo: "Your accounting, clear to the cent.",
+    lineas: ["Accounting", "clear to", "the cent"],
+    esloganLineas: ["Your best", "accounting", "move"],
+    esloganTexto: "From the first entry to the signed statement, without leaving the system.",
+    salvador: {
+      titulo: "Made for El Salvador.",
+      lineas: ["Made", "for El", "Salvador"],
+      texto: "VAT F-07, ISSS, AFP, income tax and e-invoicing already solved.",
+    },
     descripcion:
-      "Journal entries, VAT, payroll, e-invoicing and signed financial statements, in dollars and to the cent. For one or many companies and branches.",
+      "Journal entries, VAT, payroll, e-invoicing and signed statements, in dollars and to the cent.",
     demo: "Start demo users",
     mes: "See a full month",
     nota: "Real CheroPhonex case. No passwords.",
-    panel: {
-      titulo: "Income statement",
-      periodo: "CheroPhonex, October 2026",
-      filas: [
-        ["Net sales", 46051.2],
-        ["Cost of sales", -34112],
-        ["Gross profit", 11939.2],
-        ["Net income", 7594.99],
-      ],
-      cuadra: "Trial balance balanced",
-    },
+    eslogan: "Your best accounting move",
+    entrar: "Sign in",
   },
   actividad: [
     "Entry no. 3 posted",
@@ -487,6 +512,7 @@ export const EN: Textos = {
   },
   porque: {
     titulo: "Why use it",
+    descripcion: "The accounting rules live in the database, not in anyone's memory. Here is what changes.",
     ceroErrores: {
       titulo: "Zero accounting errors",
       texto: "An unbalanced entry is not saved. The rule lives in the database, not only on the screen.",
@@ -574,6 +600,11 @@ export const EN: Textos = {
   },
   modulos: {
     titulo: "Everything accounting needs",
+    anterior: "Previous area",
+    siguiente: "Next area",
+    pausar: "Pause the background animation",
+    reanudar: "Resume the background animation",
+    saltar: "Skip this section",
     lista: [
       "Accounting",
       "Books and reports",
@@ -613,7 +644,7 @@ export const EN: Textos = {
     equipoTitulo: "The team",
     equipo: [
       ["Carlos Alberto Granados Amaya", "Carlos-Gnd", "Scrum Master and database"],
-      ["René Francisco Pacheco Araniva", "ReneAraniva", "Product and frontend"],
+      ["René Francisco Pacheco Araniva", "ReneAraniva", "Product Owner and frontend"],
       ["Lenin Alejandro Hernández Coreas", "leninalejan", "Backend"],
       ["Bremond Antony Hernández Coreas", "bremondhernandez7", "Frontend"],
       ["Nelson René Rodríguez Quintanilla", "NelsonDev10", "Frontend"],

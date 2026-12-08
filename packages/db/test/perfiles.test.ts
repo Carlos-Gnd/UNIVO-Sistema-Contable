@@ -37,7 +37,8 @@ const registrarCuenta = (
 
 const perfil = async (id: string) =>
   (await c.query("select correo, nombre from usuarios where id = $1", [id])).rows[0] as
-    { correo: string; nombre: string } | undefined;
+    | { correo: string; nombre: string }
+    | undefined;
 
 beforeAll(async () => {
   // auth se borra antes de aplicar las migraciones, para que no instalen nada con datos de otra corrida

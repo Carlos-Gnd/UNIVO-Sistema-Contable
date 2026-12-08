@@ -239,7 +239,13 @@ export interface ColumnaPatrimonio {
 }
 
 export type IdRenglonPatrimonio =
-  "saldo-inicial" | "aportes" | "reservas" | "resultado" | "retiros" | "otros" | "saldo-final";
+  | "saldo-inicial"
+  | "aportes"
+  | "reservas"
+  | "resultado"
+  | "retiros"
+  | "otros"
+  | "saldo-final";
 
 export interface RenglonPatrimonio {
   id: IdRenglonPatrimonio;

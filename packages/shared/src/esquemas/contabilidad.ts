@@ -234,7 +234,11 @@ export type ContabilizarLote = z.infer<typeof contabilizarLoteSchema>;
 
 /** Por qué una partida no se contabilizó. */
 export type MotivoRechazo =
-  "no_encontrada" | "no_es_borrador" | "sucursal_no_autorizada" | "no_cuadra" | "regla_contable";
+  | "no_encontrada"
+  | "no_es_borrador"
+  | "sucursal_no_autorizada"
+  | "no_cuadra"
+  | "regla_contable";
 
 export interface PartidaContabilizada {
   id: string;

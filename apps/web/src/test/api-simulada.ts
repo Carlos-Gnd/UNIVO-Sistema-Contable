@@ -18,7 +18,8 @@ export interface RespuestaSimulada {
 }
 
 type Manejador =
-  RespuestaSimulada | ((peticion: PeticionSimulada) => RespuestaSimulada | Promise<RespuestaSimulada>);
+  | RespuestaSimulada
+  | ((peticion: PeticionSimulada) => RespuestaSimulada | Promise<RespuestaSimulada>);
 
 /**
  * Reemplaza fetch por una API en memoria. Las claves son "MÉTODO /ruta"; una petición sin manejador

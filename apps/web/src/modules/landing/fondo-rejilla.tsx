@@ -99,7 +99,7 @@ export function FondoRejilla({
           actual[i] = v;
           const x = c * CELDA;
           const y = f * CELDA;
-          let a = 0.028 + v * 0.2;
+          let a = 0.028 + v * (ancho > 700 ? 0.2 : 0.11);
           let brillo = 0;
           if (!p && !r) {
             const dx = x + CELDA / 2 - puntero.x;

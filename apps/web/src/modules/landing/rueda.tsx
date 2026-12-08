@@ -124,8 +124,9 @@ export function Rueda({ textos: t }: { textos: Textos }) {
         const x = (0.55 * ad * ad + 1.5 * ad) * e.unidad;
         const y = PASO * d * e.unidad;
         b.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translateY(-50%)`;
-        b.style.opacity = ad > 4.6 ? "0" : String(1 - Math.min(1, ad) * 0.55);
-        b.style.pointerEvents = ad > 4.6 ? "none" : "auto";
+        const limite = window.innerWidth <= 700 ? 3.4 : 4.6;
+        b.style.opacity = ad > limite ? "0" : String(1 - Math.min(1, ad) * 0.55);
+        b.style.pointerEvents = ad > limite ? "none" : "auto";
       }
       const a = mod(Math.round(e.pos), n);
       if (a !== e.activo) {

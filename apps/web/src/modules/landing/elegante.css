@@ -2066,3 +2066,20 @@
     height: min(700px, 72vh, 44vw) !important;
   }
 }
+
+/* ===== Ajustes para pantallas pequeñas ===== */
+@media (max-width: 900px) {
+  /* El caballo queda detrás del texto: más tenue para que el subtítulo y la nota se lean */
+  .lp-hero-marca .lp-trazo {
+    stroke: rgb(255 255 255 / 0.13);
+    fill: rgb(255 255 255 / 0.012);
+  }
+  .lp-hero-texto > small {
+    color: rgb(255 255 255 / 0.68);
+    text-shadow: 0 1px 12px var(--noche);
+  }
+  .lp-hero-texto > .lp-msg-texto,
+  .lp-msg-texto {
+    text-shadow: 0 1px 14px var(--noche);
+  }
+}

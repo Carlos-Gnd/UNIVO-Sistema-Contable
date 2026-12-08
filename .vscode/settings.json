@@ -1,10 +1,7 @@
 {
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.defaultFormatter": "oxc.oxc-vscode",
   "editor.formatOnSave": true,
-  "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" },
-  "eslint.useFlatConfig": true,
-  "eslint.workingDirectories": [{ "mode": "auto" }],
-  "prettier.requireConfig": true,
+  "editor.codeActionsOnSave": { "source.fixAll.oxc": "explicit" },
   "typescript.tsdk": "node_modules/typescript/lib",
   "files.eol": "\n"
 }
